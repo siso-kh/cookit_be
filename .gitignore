@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# logs
+logs/
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# runtime
+coverage/
+tmp/
+postman/fixtures/big.jpg
+postman/results.json
+
+# prisma
+prisma/migrations/dev.db*
