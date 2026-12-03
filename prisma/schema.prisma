@@ -1,0 +1,123 @@
+// CookIT database schema
+// Prisma 6 + PostgreSQL (Neon serverless)
+//
+// DATABASE_URL -> pooled connection (used by the app at runtime)
+// DIRECT_URL   -> direct connection (used by prisma migrate)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  avatarUrl    String?
+  createdAt    DateTime @default(now())
+
+  favorites     Favorite[]
+  pantryItems   PantryItem[]
+  mealPlans     MealPlan[]
+  shoppingItems ShoppingItem[]
+
+  @@index([email])
+}
+
+model Recipe {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  imageUrl    String
+  prepTime    Int // minutes
+  category    String
+  steps       String[]
+  createdAt   DateTime @default(now())
+
+  ingredients RecipeIngredient[]
+  favorites   Favorite[]
+  mealPlans   MealPlan[]
+
+  @@index([category])
+  @@index([title])
+}
+
+model RecipeIngredient {
+  id       Int    @id @default(autoincrement())
+  recipeId Int
+  name     String
+  quantity Float
+  unit     String
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@index([recipeId])
+}
+
+model Favorite {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  recipeId  Int
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, recipeId])
+  @@index([userId])
+  @@index([recipeId])
+}
+
+model PantryItem {
+  id       Int    @id @default(autoincrement())
+  userId   Int
+  name     String
+  quantity Float
+  unit     String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model MealPlan {
+  id       Int      @id @default(autoincrement())
+  userId   Int
+  recipeId Int
+  date     DateTime @db.Date
+  mealType MealType
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([date])
+  @@index([userId, date])
+}
+
+model ShoppingItem {
+  id      Int     @id @default(autoincrement())
+  userId  Int
+  name    String
+  quantity Float
+  // optional: shopping rows created from a recipe keep their unit
+  unit    String?
+  checked Boolean @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
