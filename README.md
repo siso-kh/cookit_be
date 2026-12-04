@@ -22,9 +22,9 @@ green (`npm run test:api`) and committed.
 | ---- | ----- | ------ |
 | 0 | Scaffold, dependencies, env template | done |
 | 1 | Express app, health routes, error handler, Postman base | done |
-| 2 | Prisma schema for all models + database migration | schema done, migration pending |
-| 3 | Auth (register / login / me) | pending |
-| 4 | Auth middleware + profile | pending |
+| 2 | Prisma schema for all models + database migration | done |
+| 3 | Auth (register / login) | done |
+| 4 | Auth middleware + profile | done |
 | 5 | Avatar upload (Cloudinary) | pending |
 | 6 | Recipes (CRUD, filters, pagination) + seed data | pending |
 | 7 | Favorites | pending |
@@ -35,8 +35,9 @@ green (`npm run test:api`) and committed.
 | 12 | Deployment | pending |
 | 13 | Documentation and handover | pending |
 
-So today the server exposes the health endpoints only; the rest are added step by step and
-the Postman collection grows with them.
+So today the server exposes health, register/login and the profile endpoints; the recipe,
+favorites, pantry, meal-plan and shopping modules are added next, and the Postman collection
+grows with them.
 
 ---
 
@@ -167,9 +168,13 @@ you edit the schema, re-run `npx prisma generate` so the client types match.
 | ------ | ---- | ---- | ----------- |
 | `GET` | `/api/health` | no | Liveness check → `200 { "status": "ok" }` |
 | `GET` | `/api/health/db` | no | Database probe → `200 { "db": "connected" }` or `503 { "db": "disconnected" }` |
+| `POST` | `/api/auth/register` | no | Create an account → `201 { "user": { ... } }`, `409` if the email exists |
+| `POST` | `/api/auth/login` | no | `200 { "token": "...", "user": { ... } }`, `401` for any bad credential |
+| `GET` | `/api/auth/me` | yes | Current user → `200 { "user": { ... } }` |
+| `PUT` | `/api/auth/me` | yes | Update `name` and/or `email` → `200 { "user": { ... } }` |
 
-Endpoints for auth, profile, recipes, favorites, pantry, meal plans and shopping items are added
-in the steps listed in section 1 and documented here as they land.
+Endpoints for avatars, recipes, favorites, pantry, meal plans and shopping items are added in
+the steps listed in section 1 and documented here as they land.
 
 ---
 

@@ -29,4 +29,13 @@ const loginRules = [
   body('password').isString().withMessage('Password is required').notEmpty().withMessage('Password is required'),
 ];
 
-module.exports = { registerRules, loginRules, email };
+const updateMeRules = [
+  body('name')
+    .optional()
+    .trim()
+    .isLength({ min: 2, max: 60 })
+    .withMessage('Name must be between 2 and 60 characters'),
+  body('email').optional().trim().isEmail().withMessage('A valid email address is required').isLength({ max: 254 }).withMessage('Email is too long'),
+];
+
+module.exports = { registerRules, loginRules, updateMeRules, email };

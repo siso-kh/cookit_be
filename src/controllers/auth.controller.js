@@ -48,4 +48,26 @@ const login = async (req, res) => {
   });
 };
 
-module.exports = { register, login };
+const me = async (req, res) => {
+  res.status(200).json({ user: toPublicUser(req.user) });
+};
+
+const updateMe = async (req, res) => {
+  const data = {};
+
+  if (req.body.name !== undefined) {
+    data.name = req.body.name.trim();
+  }
+  if (req.body.email !== undefined) {
+    data.email = normalizeEmail(req.body.email);
+  }
+
+  if (Object.keys(data).length === 0) {
+    throw new ApiError(400, 'No updatable fields provided');
+  }
+
+  const user = await prisma.user.update({ where: { id: req.user.id }, data });
+  res.status(200).json({ user: toPublicUser(user) });
+};
+
+module.exports = { register, login, me, updateMe };
