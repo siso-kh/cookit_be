@@ -28,7 +28,7 @@ green (`npm run test:api`) and committed.
 | 5 | Avatar upload (Cloudinary) | done |
 | 6 | Recipes (CRUD, filters, pagination) + seed data | done |
 | 7 | Favorites | done |
-| 8 | Pantry | pending |
+| 8 | Pantry | done |
 | 9 | Meal planner | pending |
 | 10 | Shopping list | pending |
 | 11 | Hardening (rate limit, validation, security review) | pending |
@@ -36,8 +36,8 @@ green (`npm run test:api`) and committed.
 | 13 | Documentation and handover | pending |
 
 So today the server exposes health, register/login, the profile endpoints, avatar uploads, the
-recipe catalogue and favorites; the pantry, meal-plan and shopping modules are added next, and
-the Postman collection grows with them.
+recipe catalogue, favorites and the pantry; the meal-plan and shopping modules are added next,
+and the Postman collection grows with them.
 
 ---
 
@@ -181,9 +181,13 @@ you edit the schema, re-run `npx prisma generate` so the client types match.
 | `GET` | `/api/favorites` | yes | The signed-in user's favorite recipes, newest first → `200 { data, page, limit, total, totalPages }`; each row is a recipe plus `favoriteId` and `favoritedAt`. `page` (default 1), `limit` (default 10, max 50) |
 | `POST` | `/api/favorites/:recipeId` | yes | Add a favorite → `201 { "favorite": { id, recipeId, createdAt } }`, `404` unknown recipe, `409` already favorited, `400` non-numeric id |
 | `DELETE` | `/api/favorites/:recipeId` | yes | Remove a favorite → `204`, `404` when it is not in the user's favorites |
+| `GET` | `/api/pantry` | yes | The signed-in user's pantry, newest first → `200 { data, page, limit, total, totalPages }`. Filters: `q` (name); `page` (default 1), `limit` (default 10, max 50) |
+| `POST` | `/api/pantry` | yes | Add an item (`name`, `quantity` > 0, `unit`) → `201 { "item": { ... } }`, `400` validation errors |
+| `PUT` | `/api/pantry/:id` | yes | Update `name` / `quantity` / `unit` → `200 { "item": { ... } }`, `400` empty body, `404` unknown or foreign id |
+| `DELETE` | `/api/pantry/:id` | yes | Remove an item → `204`, `404` unknown or foreign id |
 
-Endpoints for pantry, meal plans and shopping items are added in the steps listed in section 1
-and documented here as they land.
+Endpoints for meal plans and shopping items are added in the steps listed in section 1 and
+documented here as they land.
 
 ---
 
