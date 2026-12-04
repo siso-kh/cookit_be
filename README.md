@@ -285,7 +285,7 @@ Every request in the collection asserts, at minimum:
 
 - the expected HTTP status code;
 - `Content-Type` is JSON (for JSON responses);
-- the response takes less than 3000 ms;
+- the response takes less than 5000 ms (allowing for occasional hosted-database latency);
 - the response body shape (fields and types) is what the endpoint promises;
 - `passwordHash` never appears anywhere in a response body (collection-level test);
 - negative cases: missing/invalid token → `401`, malformed id → `400`, validation errors → `400`

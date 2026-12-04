@@ -1,0 +1,30 @@
+$kind: collection
+description: |-
+  CookIT REST API test collection. Run top to bottom:
+
+  npx newman run postman/CookIT-API.postman_collection.json -e postman/local.postman_environment.json
+
+  Collection-level auth is Bearer {{token}}; public and auth routes override it with No Auth.
+variables:
+  - key: baseUrl
+    value: http://localhost:3000/api
+    disabled: false
+    secret: false
+  - key: bearer_token_0muu
+    secret: true
+    disabled: false
+scripts:
+  - type: http:afterResponse
+    code: |-
+      // Collection-level guard: no response may ever leak the password hash.
+      pm.test('Collection guard: response never exposes passwordHash', function () {
+        const body = pm.response.text() || '';
+        pm.expect(body).to.not.include('passwordHash');
+      });
+    language: text/javascript
+auth:
+  - id: 8f18d750-6591-4ecc-a430-110b4e2affa1
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{token}}"

@@ -1,0 +1,18 @@
+$kind: http-request
+name: GET /recipes/:id - 200 removing a favorite keeps the recipe
+url: "{{baseUrl}}/recipes/{{favRecipeId}}"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Collection guard: response never exposes passwordHash', function () {
+        pm.expect(pm.response.text()).to.not.include('passwordHash');
+      });
+      pm.test('status is 200', function () { pm.response.to.have.status(200); });
+      pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });
+      pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });
+      pm.test('the recipe itself still exists', function () { const r = pm.response.json().recipe; pm.expect(r.id).to.eql(Number(pm.environment.get('favRecipeId'))); });
+    language: text/javascript
+order: 17000

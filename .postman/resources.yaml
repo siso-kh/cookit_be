@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: 7f048f31-8b9f-41c0-8900-8b3e2de71ad2
+
+cloudResources:
+  collections:
+    ../postman/collections/CookIT API: c6017abe-1f87-400a-af73-56ad7e245c79
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

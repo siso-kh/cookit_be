@@ -7,7 +7,9 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
+    "pretest:api": "npm run gen:fixtures",
     "test:api": "newman run postman/CookIT-API.postman_collection.json -e postman/local.postman_environment.json",
+    "pretest:api:prod": "npm run gen:fixtures",
     "test:api:prod": "newman run postman/CookIT-API.postman_collection.json -e postman/prod.postman_environment.json",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",

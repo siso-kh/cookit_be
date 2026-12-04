@@ -1,0 +1,1984 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+config/
+  cloudinary.js
+  env.js
+  prisma.js
+controllers/
+  auth.controller.js
+  avatar.controller.js
+  favorite.controller.js
+  health.controller.js
+  mealPlan.controller.js
+  pantry.controller.js
+  recipe.controller.js
+  shopping.controller.js
+middleware/
+  asyncHandler.js
+  auth.js
+  errorHandler.js
+  notFound.js
+  rateLimiter.js
+  upload.js
+  validate.js
+routes/
+  auth.routes.js
+  favorite.routes.js
+  health.routes.js
+  index.js
+  mealPlan.routes.js
+  pantry.routes.js
+  recipe.routes.js
+  shopping.routes.js
+utils/
+  jwt.js
+  publicRecipe.js
+  publicUser.js
+validators/
+  auth.validators.js
+  favorite.validators.js
+  mealPlan.validators.js
+  pantry.validators.js
+  recipe.validators.js
+  shopping.validators.js
+app.js
+server.js
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="config/cloudinary.js">
+'use strict';
+
+const { v2: cloudinary } = require('cloudinary');
+const { env } = require('./env');
+
+cloudinary.config({
+  cloud_name: env.cloudinary.cloudName,
+  api_key: env.cloudinary.apiKey,
+  api_secret: env.cloudinary.apiSecret,
+  secure: true,
+});
+
+/**
+ * Uploads an in-memory buffer (multer memory storage) to Cloudinary.
+ * Resolves with the Cloudinary upload result.
+ */
+const uploadBuffer = (buffer, options = {}) =>
+  new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(options, (error, result) => {
+      if (error) return reject(error);
+      return resolve(result);
+    });
+
+    stream.end(buffer);
+  });
+
+module.exports = { cloudinary, uploadBuffer };
+</file>
+
+<file path="config/env.js">
+'use strict';
+
+require('dotenv').config();
+
+const required = (key) => {
+  const value = process.env[key];
+  return value === undefined || value === '' ? undefined : value;
+};
+
+const env = {
+  nodeEnv: process.env.NODE_ENV || 'development',
+  port: Number(process.env.PORT || 3000),
+  databaseUrl: required('DATABASE_URL'),
+  directUrl: required('DIRECT_URL'),
+  jwtSecret: required('JWT_SECRET'),
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+  cloudinary: {
+    cloudName: required('CLOUDINARY_CLOUD_NAME'),
+    apiKey: required('CLOUDINARY_API_KEY'),
+    apiSecret: required('CLOUDINARY_API_SECRET'),
+    folder: process.env.CLOUDINARY_FOLDER || 'cookit',
+  },
+  corsOrigin: process.env.CORS_ORIGIN || '*',
+};
+
+const isProduction = env.nodeEnv === 'production';
+
+// In production every secret must be present; in development we allow a
+// missing JWT_SECRET so that Step 1 (health routes only) can boot.
+const assertProductionConfig = () => {
+  if (!isProduction) return;
+  const missing = Object.entries({
+    DATABASE_URL: env.databaseUrl,
+    DIRECT_URL: env.directUrl,
+    JWT_SECRET: env.jwtSecret,
+    CLOUDINARY_CLOUD_NAME: env.cloudinary.cloudName,
+    CLOUDINARY_API_KEY: env.cloudinary.apiKey,
+    CLOUDINARY_API_SECRET: env.cloudinary.apiSecret,
+  })
+    .filter(([, value]) => !value)
+    .map(([key]) => key);
+
+  if (missing.length > 0) {
+    throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
+  }
+};
+
+module.exports = { env, isProduction, assertProductionConfig };
+</file>
+
+<file path="config/prisma.js">
+'use strict';
+
+const { PrismaClient } = require('@prisma/client');
+
+// Single Prisma instance (avoids exhausting Neon connections in dev reloads).
+const prisma = global.__cookitPrisma || new PrismaClient();
+
+if (process.env.NODE_ENV !== 'production') {
+  global.__cookitPrisma = prisma;
+}
+
+module.exports = prisma;
+</file>
+
+<file path="controllers/auth.controller.js">
+'use strict';
+
+const bcrypt = require('bcryptjs');
+const prisma = require('../config/prisma');
+const { ApiError } = require('../middleware/errorHandler');
+const { signToken } = require('../utils/jwt');
+const toPublicUser = require('../utils/publicUser');
+
+const BCRYPT_ROUNDS = 10;
+
+// Compared against when the email is unknown, so that a wrong email and a wrong
+// password take a similar amount of time (no account enumeration by timing).
+const DUMMY_HASH = bcrypt.hashSync('cookit-dummy-password', BCRYPT_ROUNDS);
+
+const normalizeEmail = (value) => String(value).trim().toLowerCase();
+
+const register = async (req, res) => {
+  const name = req.body.name.trim();
+  const email = normalizeEmail(req.body.email);
+  const { password } = req.body;
+
+  const existing = await prisma.user.findUnique({ where: { email } });
+  if (existing) {
+    throw new ApiError(409, 'Email is already registered');
+  }
+
+  const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+  const user = await prisma.user.create({ data: { name, email, passwordHash } });
+
+  res.status(201).json({ user: toPublicUser(user) });
+};
+
+const login = async (req, res) => {
+  const email = normalizeEmail(req.body.email);
+  const { password } = req.body;
+
+  const user = await prisma.user.findUnique({ where: { email } });
+  const passwordMatches = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_HASH);
+
+  // Same answer for "unknown email" and "wrong password".
+  if (!user || !passwordMatches) {
+    throw new ApiError(401, 'Invalid email or password');
+  }
+
+  res.status(200).json({
+    token: signToken(user.id),
+    user: toPublicUser(user),
+  });
+};
+
+const me = async (req, res) => {
+  res.status(200).json({ user: toPublicUser(req.user) });
+};
+
+const updateMe = async (req, res) => {
+  const data = {};
+
+  if (req.body.name !== undefined) {
+    data.name = req.body.name.trim();
+  }
+  if (req.body.email !== undefined) {
+    data.email = normalizeEmail(req.body.email);
+  }
+
+  if (Object.keys(data).length === 0) {
+    throw new ApiError(400, 'No updatable fields provided');
+  }
+
+  const user = await prisma.user.update({ where: { id: req.user.id }, data });
+  res.status(200).json({ user: toPublicUser(user) });
+};
+
+module.exports = { register, login, me, updateMe };
+</file>
+
+<file path="controllers/avatar.controller.js">
+'use strict';
+
+const prisma = require('../config/prisma');
+const { ApiError } = require('../middleware/errorHandler');
+const { env } = require('../config/env');
+const { uploadBuffer } = require('../config/cloudinary');
+const toPublicUser = require('../utils/publicUser');
+
+const AVATAR_TRANSFORMATION = [
+  { width: 400, height: 400, crop: 'fill', gravity: 'face' },
+  { quality: 'auto', fetch_format: 'auto' },
+];
+
+const uploadAvatar = async (req, res) => {
+  if (!req.file) {
+    throw new ApiError(400, 'An image file is required in the "avatar" field', [
+      { field: 'avatar', message: 'No file uploaded' },
+    ]);
+  }
+
+  const result = await uploadBuffer(req.file.buffer, {
+    folder: `${env.cloudinary.folder}/avatars`,
+    public_id: `user_${req.user.id}`,
+    overwrite: true,
+    invalidate: true,
+    resource_type: 'image',
+    transformation: AVATAR_TRANSFORMATION,
+  });
+
+  const user = await prisma.user.update({
+    where: { id: req.user.id },
+    data: { avatarUrl: result.secure_url },
+  });
+
+  res.status(200).json({ user: toPublicUser(user), avatarUrl: user.avatarUrl });
+};
+
+module.exports = { uploadAvatar };
+</file>
+
+<file path="controllers/favorite.controller.js">
+'use strict';
+
+const prisma = require('../config/prisma');
+const { ApiError } = require('../middleware/errorHandler');
+const toPublicRecipe = require('../utils/publicRecipe');
+
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 10;
+
+/**
+ * Adds a recipe to the signed-in user's favorites.
+ * `409` when it is already there, `404` when the recipe does not exist.
+ */
+const addFavorite = async (req, res) => {
+  const recipeId = req.params.recipeId;
+
+  const recipe = await prisma.recipe.findUnique({
+    where: { id: recipeId },
+    select: { id: true },
+  });
+  if (!recipe) {
+    throw new ApiError(404, 'Recipe not found');
+  }
+
+  const existing = await prisma.favorite.findUnique({
+    where: { userId_recipeId: { userId: req.user.id, recipeId } },
+  });
+  if (existing) {
+    throw new ApiError(409, 'Recipe is already in your favorites');
+  }
+
+  const favorite = await prisma.favorite.create({
+    data: { userId: req.user.id, recipeId },
+  });
+
+  res.status(201).json({
+    favorite: {
+      id: favorite.id,
+      recipeId: favorite.recipeId,
+      createdAt: favorite.createdAt,
+    },
+  });
+};
+
+/**
+ * Removes a recipe from the signed-in user's favorites.
+ * Another user's favorite is invisible here, so it answers `404` as well.
+ */
+const removeFavorite = async (req, res) => {
+  const result = await prisma.favorite.deleteMany({
+    where: { userId: req.user.id, recipeId: req.params.recipeId },
+  });
+
+  if (result.count === 0) {
+    throw new ApiError(404, 'Recipe is not in your favorites');
+  }
+
+  res.status(204).send();
+};
+
+/** Paginated list of the user's favorite recipes, newest first. */
+const listFavorites = async (req, res) => {
+  const page = req.query.page ?? DEFAULT_PAGE;
+  const limit = req.query.limit ?? DEFAULT_LIMIT;
+  const where = { userId: req.user.id };
+
+  const [total, favorites] = await prisma.$transaction([
+    prisma.favorite.count({ where }),
+    prisma.favorite.findMany({
+      where,
+      include: { recipe: { include: { ingredients: true } } },
+      orderBy: { createdAt: 'desc' },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+  ]);
+
+  res.status(200).json({
+    data: favorites.map((favorite) => ({
+      ...toPublicRecipe(favorite.recipe),
+      favoriteId: favorite.id,
+      favoritedAt: favorite.createdAt,
+    })),
+    page,
+    limit,
+    total,
+    totalPages: Math.ceil(total / limit),
+  });
+};
+
+module.exports = { addFavorite, removeFavorite, listFavorites };
+</file>
+
+<file path="controllers/health.controller.js">
+'use strict';
+
+const getHealth = (req, res) => {
+  res.status(200).json({ status: 'ok' });
+};
+
+const getDbHealth = async (req, res) => {
+  const prisma = require('../config/prisma');
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.status(200).json({ db: 'connected' });
+  } catch (error) {
+    res.status(503).json({ db: 'disconnected' });
+  }
+};
+
+module.exports = { getHealth, getDbHealth };
+</file>
+
+<file path="controllers/mealPlan.controller.js">
+'use strict';
+
+const prisma = require('../config/prisma');
+const { ApiError } = require('../middleware/errorHandler');
+const toPublicRecipe = require('../utils/publicRecipe');
+
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 10;
+
+const toDateOnly = (value) => value.toISOString().slice(0, 10);
+
+const toPublicMealPlan = (plan) => ({
+  id: plan.id,
+  date: toDateOnly(plan.date),
+  mealType: plan.mealType,
+  recipe: toPublicRecipe(plan.recipe),
+});
+
+/** A meal plan row is only visible to the user that owns it. */
+const findOwnedPlan = async (userId, id) => {
+  const plan = await prisma.mealPlan.findUnique({
+    where: { id },
+    include: { recipe: { include: { ingredients: true } } },
+  });
+  if (!plan || plan.userId !== userId) {
+    throw new ApiError(404, 'Meal plan entry not found');
+  }
+  return plan;
+};
+
+/** One entry per user, date and meal type. */
+const assertSlotFree = async (userId, { date, mealType }, excludeId) => {
+  const clash = await prisma.mealPlan.findFirst({
+    where: {
+      userId,
+      date,
+      mealType,
+      ...(excludeId ? { id: { not: excludeId } } : {}),
+    },
+    select: { id: true },
+  });
+
+  if (clash) {
+    throw new ApiError(409, 'That meal slot is already planned');
+  }
+};
+
+const assertRecipeExists = async (recipeId) => {
+  const recipe = await prisma.recipe.findUnique({ where: { id: recipeId }, select: { id: true } });
+  if (!recipe) {
+    throw new ApiError(404, 'Recipe not found');
+  }
+};
+
+/** Paginated weekly view: optionally bounded by `start` and `end` dates. */
+const listMealPlans = async (req, res) => {
+  const page = req.query.page ?? DEFAULT_PAGE;
+  const limit = req.query.limit ?? DEFAULT_LIMIT;
+
+  const where = { userId: req.user.id };
+  if (req.query.start || req.query.end) {
+    where.date = {};
+    if (req.query.start) where.date.gte = req.query.start;
+    if (req.query.end) where.date.lte = req.query.end;
+  }
+
+  const [total, plans] = await prisma.$transaction([
+    prisma.mealPlan.count({ where }),
+    prisma.mealPlan.findMany({
+      where,
+      include: { recipe: { include: { ingredients: true } } },
+      orderBy: [{ date: 'asc' }, { mealType: 'asc' }],
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+  ]);
+
+  res.status(200).json({
+    data: plans.map(toPublicMealPlan),
+    page,
+    limit,
+    total,
+    totalPages: Math.ceil(total / limit),
+  });
+};
+
+const createMealPlan = async (req, res) => {
+  const { recipeId, date, mealType } = req.body;
+
+  await assertRecipeExists(recipeId);
+  await assertSlotFree(req.user.id, { date, mealType });
+
+  const plan = await prisma.mealPlan.create({
+    data: { userId: req.user.id, recipeId, date, mealType },
+    include: { recipe: { include: { ingredients: true } } },
+  });
+
+  res.status(201).json({ mealPlan: toPublicMealPlan(plan) });
+};
+
+const updateMealPlan = async (req, res) => {
+  const current = await findOwnedPlan(req.user.id, req.params.id);
+
+  const data = {};
+  if (req.body.recipeId !== undefined) data.recipeId = req.body.recipeId;
+  if (req.body.date !== undefined) data.date = req.body.date;
+  if (req.body.mealType !== undefined) data.mealType = req.body.mealType;
+
+  if (Object.keys(data).length === 0) {
+    throw new ApiError(400, 'No updatable fields provided');
+  }
+
+  if (data.recipeId !== undefined) {
+    await assertRecipeExists(data.recipeId);
+  }
+
+  await assertSlotFree(
+    req.user.id,
+    {
+      date: data.date ?? current.date,
+      mealType: data.mealType ?? current.mealType,
+    },
+    current.id
+  );
+
+  const plan = await prisma.mealPlan.update({
+    where: { id: current.id },
+    data,
+    include: { recipe: { include: { ingredients: true } } },
+  });
+
+  res.status(200).json({ mealPlan: toPublicMealPlan(plan) });
+};
+
+const deleteMealPlan = async (req, res) => {
+  const plan = await findOwnedPlan(req.user.id, req.params.id);
+  await prisma.mealPlan.delete({ where: { id: plan.id } });
+
+  res.status(204).send();
+};
+
+module.exports = {
+  listMealPlans,
+  createMealPlan,
+  updateMealPlan,
+  deleteMealPlan,
+};
+</file>
+
+<file path="controllers/pantry.controller.js">
+'use strict';
+
+const prisma = require('../config/prisma');
+const { ApiError } = require('../middleware/errorHandler');
+
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 10;
+
+/**
+ * Whitelists a pantry row so every endpoint returns the same object.
+ */
+const toPublicPantryItem = (item) => ({
+  id: item.id,
+  name: item.name,
+  quantity: item.quantity,
+  unit: item.unit,
+});
+
+/**
+ * Finds a pantry row that belongs to the signed-in user. Another user's row is
+ * indistinguishable from a missing one, so the answer is always `404`.
+ */
+const findOwnedItem = async (userId, id) => {
+  const item = await prisma.pantryItem.findUnique({ where: { id } });
+  if (!item || item.userId !== userId) {
+    throw new ApiError(404, 'Pantry item not found');
+  }
+  return item;
+};
+
+const listPantryItems = async (req, res) => {
+  const page = req.query.page ?? DEFAULT_PAGE;
+  const limit = req.query.limit ?? DEFAULT_LIMIT;
+
+  const where = { userId: req.user.id };
+  if (req.query.q) {
+    where.name = { contains: req.query.q, mode: 'insensitive' };
+  }
+
+  const [total, items] = await prisma.$transaction([
+    prisma.pantryItem.count({ where }),
+    prisma.pantryItem.findMany({
+      where,
+      orderBy: { id: 'desc' },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+  ]);
+
+  res.status(200).json({
+    data: items.map(toPublicPantryItem),
+    page,
+    limit,
+    total,
+    totalPages: Math.ceil(total / limit),
+  });
+};
+
+const createPantryItem = async (req, res) => {
+  const item = await prisma.pantryItem.create({
+    data: {
+      userId: req.user.id,
+      name: req.body.name.trim(),
+      quantity: req.body.quantity,
+      unit: req.body.unit.trim(),
+    },
+  });
+
+  res.status(201).json({ item: toPublicPantryItem(item) });
+};
+
+const updatePantryItem = async (req, res) => {
+  const data = {};
+
+  if (req.body.name !== undefined) data.name = req.body.name.trim();
+  if (req.body.quantity !== undefined) data.quantity = req.body.quantity;
+  if (req.body.unit !== undefined) data.unit = req.body.unit.trim();
+
+  if (Object.keys(data).length === 0) {
+    throw new ApiError(400, 'No updatable fields provided');
+  }
+
+  await findOwnedItem(req.user.id, req.params.id);
+
+  const item = await prisma.pantryItem.update({ where: { id: req.params.id }, data });
+
+  res.status(200).json({ item: toPublicPantryItem(item) });
+};
+
+const deletePantryItem = async (req, res) => {
+  await findOwnedItem(req.user.id, req.params.id);
+  await prisma.pantryItem.delete({ where: { id: req.params.id } });
+
+  res.status(204).send();
+};
+
+module.exports = {
+  listPantryItems,
+  createPantryItem,
+  updatePantryItem,
+  deletePantryItem,
+};
+</file>
+
+<file path="controllers/recipe.controller.js">
+'use strict';
+
+const prisma = require('../config/prisma');
+const { ApiError } = require('../middleware/errorHandler');
+const toPublicRecipe = require('../utils/publicRecipe');
+
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 10;
+
+const buildWhere = ({ q, category, maxPrepTime }) => {
+  const where = {};
+
+  if (q) {
+    where.OR = [
+      { title: { contains: q, mode: 'insensitive' } },
+      { description: { contains: q, mode: 'insensitive' } },
+    ];
+  }
+  if (category) {
+    where.category = { equals: category, mode: 'insensitive' };
+  }
+  if (maxPrepTime !== undefined) {
+    where.prepTime = { lte: maxPrepTime };
+  }
+
+  return where;
+};
+
+const normalizeIngredients = (ingredients = []) =>
+  ingredients.map((ingredient) => ({
+    name: ingredient.name.trim(),
+    quantity: Number(ingredient.quantity),
+    unit: ingredient.unit.trim(),
+  }));
+
+const listRecipes = async (req, res) => {
+  const page = req.query.page ?? DEFAULT_PAGE;
+  const limit = req.query.limit ?? DEFAULT_LIMIT;
+  const where = buildWhere(req.query);
+
+  const [total, recipes] = await prisma.$transaction([
+    prisma.recipe.count({ where }),
+    prisma.recipe.findMany({
+      where,
+      include: { ingredients: true },
+      orderBy: { createdAt: 'desc' },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+  ]);
+
+  res.status(200).json({
+    data: recipes.map(toPublicRecipe),
+    page,
+    limit,
+    total,
+    totalPages: Math.ceil(total / limit),
+  });
+};
+
+const getRecipe = async (req, res) => {
+  const recipe = await prisma.recipe.findUnique({
+    where: { id: req.params.id },
+    include: { ingredients: true },
+  });
+
+  if (!recipe) {
+    throw new ApiError(404, 'Recipe not found');
+  }
+
+  res.status(200).json({ recipe: toPublicRecipe(recipe) });
+};
+
+const createRecipe = async (req, res) => {
+  const ingredients = normalizeIngredients(req.body.ingredients);
+
+  const recipe = await prisma.recipe.create({
+    data: {
+      title: req.body.title.trim(),
+      description: req.body.description.trim(),
+      imageUrl: req.body.imageUrl.trim(),
+      prepTime: req.body.prepTime,
+      category: req.body.category.trim(),
+      steps: req.body.steps.map((step) => step.trim()),
+      ingredients: { create: ingredients },
+    },
+    include: { ingredients: true },
+  });
+
+  res.status(201).json({ recipe: toPublicRecipe(recipe) });
+};
+
+const updateRecipe = async (req, res) => {
+  const data = {};
+
+  if (req.body.title !== undefined) data.title = req.body.title.trim();
+  if (req.body.description !== undefined) data.description = req.body.description.trim();
+  if (req.body.imageUrl !== undefined) data.imageUrl = req.body.imageUrl.trim();
+  if (req.body.prepTime !== undefined) data.prepTime = req.body.prepTime;
+  if (req.body.category !== undefined) data.category = req.body.category.trim();
+  if (req.body.steps !== undefined) data.steps = req.body.steps.map((step) => step.trim());
+
+  const replacingIngredients = req.body.ingredients !== undefined;
+  if (replacingIngredients) {
+    data.ingredients = {
+      deleteMany: {},
+      create: normalizeIngredients(req.body.ingredients),
+    };
+  }
+
+  if (Object.keys(data).length === 0) {
+    throw new ApiError(400, 'No updatable fields provided');
+  }
+
+  const existing = await prisma.recipe.findUnique({ where: { id: req.params.id } });
+  if (!existing) {
+    throw new ApiError(404, 'Recipe not found');
+  }
+
+  const recipe = await prisma.recipe.update({
+    where: { id: req.params.id },
+    data,
+    include: { ingredients: true },
+  });
+
+  res.status(200).json({ recipe: toPublicRecipe(recipe) });
+};
+
+const deleteRecipe = async (req, res) => {
+  const existing = await prisma.recipe.findUnique({ where: { id: req.params.id } });
+  if (!existing) {
+    throw new ApiError(404, 'Recipe not found');
+  }
+
+  await prisma.recipe.delete({ where: { id: req.params.id } });
+
+  res.status(204).send();
+};
+
+module.exports = { listRecipes, getRecipe, createRecipe, updateRecipe, deleteRecipe };
+</file>
+
+<file path="controllers/shopping.controller.js">
+'use strict';
+
+const prisma = require('../config/prisma');
+const { ApiError } = require('../middleware/errorHandler');
+
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 10;
+
+const toPublicShoppingItem = (item) => ({
+  id: item.id,
+  name: item.name,
+  quantity: item.quantity,
+  unit: item.unit,
+  checked: item.checked,
+});
+
+const normalizeUnit = (value) => {
+  if (value === undefined) return undefined;
+  return value === null ? null : value.trim();
+};
+
+/** A shopping row is only visible to the user that owns it. */
+const findOwnedItem = async (userId, id) => {
+  const item = await prisma.shoppingItem.findUnique({ where: { id } });
+  if (!item || item.userId !== userId) {
+    throw new ApiError(404, 'Shopping item not found');
+  }
+  return item;
+};
+
+/**
+ * Lists the user's shopping items: unchecked first, then newest first.
+ * `checked=true|false` narrows the list to one side of the checklist.
+ */
+const listShoppingItems = async (req, res) => {
+  const page = req.query.page ?? DEFAULT_PAGE;
+  const limit = req.query.limit ?? DEFAULT_LIMIT;
+
+  const where = { userId: req.user.id };
+  if (req.query.q) {
+    where.name = { contains: req.query.q, mode: 'insensitive' };
+  }
+  if (req.query.checked !== undefined) {
+    where.checked = req.query.checked;
+  }
+
+  const [total, items] = await prisma.$transaction([
+    prisma.shoppingItem.count({ where }),
+    prisma.shoppingItem.findMany({
+      where,
+      orderBy: [{ checked: 'asc' }, { id: 'desc' }],
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+  ]);
+
+  res.status(200).json({
+    data: items.map(toPublicShoppingItem),
+    page,
+    limit,
+    total,
+    totalPages: Math.ceil(total / limit),
+  });
+};
+
+const createShoppingItem = async (req, res) => {
+  const item = await prisma.shoppingItem.create({
+    data: {
+      userId: req.user.id,
+      name: req.body.name.trim(),
+      quantity: req.body.quantity,
+      unit: req.body.unit == null ? null : req.body.unit.trim(),
+      checked: req.body.checked ?? false,
+    },
+  });
+
+  res.status(201).json({ item: toPublicShoppingItem(item) });
+};
+
+const updateShoppingItem = async (req, res) => {
+  const data = {};
+
+  if (req.body.name !== undefined) data.name = req.body.name.trim();
+  if (req.body.quantity !== undefined) data.quantity = req.body.quantity;
+  if (req.body.unit !== undefined) data.unit = normalizeUnit(req.body.unit);
+  if (req.body.checked !== undefined) data.checked = req.body.checked;
+
+  if (Object.keys(data).length === 0) {
+    throw new ApiError(400, 'No updatable fields provided');
+  }
+
+  await findOwnedItem(req.user.id, req.params.id);
+
+  const item = await prisma.shoppingItem.update({ where: { id: req.params.id }, data });
+
+  res.status(200).json({ item: toPublicShoppingItem(item) });
+};
+
+const deleteShoppingItem = async (req, res) => {
+  await findOwnedItem(req.user.id, req.params.id);
+  await prisma.shoppingItem.delete({ where: { id: req.params.id } });
+
+  res.status(204).send();
+};
+
+module.exports = {
+  listShoppingItems,
+  createShoppingItem,
+  updateShoppingItem,
+  deleteShoppingItem,
+};
+</file>
+
+<file path="middleware/asyncHandler.js">
+'use strict';
+
+/**
+ * Wraps an async route handler so rejected promises reach the error handler
+ * instead of hanging the request.
+ */
+module.exports = (fn) => (req, res, next) => {
+  Promise.resolve(fn(req, res, next)).catch(next);
+};
+</file>
+
+<file path="middleware/auth.js">
+'use strict';
+
+const prisma = require('../config/prisma');
+const asyncHandler = require('./asyncHandler');
+const { ApiError } = require('./errorHandler');
+const { verifyToken } = require('../utils/jwt');
+
+/**
+ * Requires a `Authorization: Bearer <token>` header. The token is verified and
+ * the user is loaded from the database, so deleted users lose access at once.
+ * Sets `req.user` for the handlers that follow.
+ */
+const requireAuth = asyncHandler(async (req, res, next) => {
+  const header = req.headers.authorization || '';
+  const match = /^Bearer\s+(.+)$/i.exec(header);
+
+  if (!match) {
+    throw new ApiError(401, 'Authentication required');
+  }
+
+  let payload;
+  try {
+    payload = verifyToken(match[1]);
+  } catch (error) {
+    throw new ApiError(401, 'Invalid or expired token');
+  }
+
+  if (!payload || typeof payload.userId !== 'number') {
+    throw new ApiError(401, 'Invalid or expired token');
+  }
+
+  const user = await prisma.user.findUnique({ where: { id: payload.userId } });
+  if (!user) {
+    throw new ApiError(401, 'Invalid or expired token');
+  }
+
+  req.user = user;
+  next();
+});
+
+module.exports = requireAuth;
+</file>
+
+<file path="middleware/errorHandler.js">
+'use strict';
+
+const { env, isProduction } = require('../config/env');
+
+/**
+ * Application error with an HTTP status and optional field errors.
+ */
+class ApiError extends Error {
+  constructor(status, message, errors) {
+    super(message);
+    this.status = status;
+    if (errors) this.errors = errors;
+  }
+}
+
+/* eslint-disable no-unused-vars */
+module.exports = (err, req, res, next) => {
+  let status = err.status || err.statusCode || 500;
+  let message = err.message || 'Internal server error';
+  let errors = err.errors;
+
+  // Body parser: malformed JSON
+  if (err.type === 'entity.parse.failed') {
+    status = 400;
+    message = 'Malformed JSON body';
+  }
+
+  // Body parser: payload too large
+  if (err.type === 'entity.too.large') {
+    status = 413;
+    message = 'Request body too large';
+  }
+
+  // Multer
+  if (err.code === 'LIMIT_FILE_SIZE') {
+    status = 413;
+    message = 'File too large';
+  }
+  if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+    status = 400;
+    message = 'Unexpected file field';
+  }
+
+  // Prisma known request errors
+  if (err.code === 'P2002') {
+    status = 409;
+    message = 'Resource already exists';
+  } else if (err.code === 'P2025') {
+    status = 404;
+    message = 'Resource not found';
+  } else if (err.code === 'P2003') {
+    status = 400;
+    message = 'Related record does not exist';
+  }
+
+  if (status >= 500 && isProduction) {
+    message = 'Internal server error';
+  }
+
+  if (status >= 500) {
+    console.error(`[error] ${req.method} ${req.originalUrl}`, err);
+  }
+
+  const body = { message };
+  if (errors && errors.length) body.errors = errors;
+
+  res.status(status).json(body);
+};
+
+module.exports.ApiError = ApiError;
+</file>
+
+<file path="middleware/notFound.js">
+'use strict';
+
+module.exports = (req, res) => {
+  res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
+};
+</file>
+
+<file path="middleware/rateLimiter.js">
+'use strict';
+
+const rateLimit = require('express-rate-limit');
+
+const RATE_LIMIT_MESSAGE = 'Too many requests, please try again later';
+
+/**
+ * Shared handler so every 429 answers with the API's normal error envelope.
+ */
+const handler = (req, res) => {
+  res.status(429).json({ message: RATE_LIMIT_MESSAGE });
+};
+
+/**
+ * Broad per-IP limit protecting the whole API from brute force / flooding.
+ * High enough to leave the Postman suite (131 requests) comfortable headroom.
+ */
+const globalRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 1000,
+  standardHeaders: true,
+  legacyHeaders: true,
+  handler,
+});
+
+/**
+ * Stricter per-IP limit on the authentication endpoints, which are the only
+ * ones that accept credentials and are therefore the brute-force target.
+ */
+const authRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: true,
+  handler,
+  // Key by IP + route so a flood on /login does not lock out /register etc.
+  keyGenerator: (req) => `${req.ip}:${req.path}`,
+});
+
+module.exports = { globalRateLimiter, authRateLimiter };
+</file>
+
+<file path="middleware/upload.js">
+'use strict';
+
+const multer = require('multer');
+const { ApiError } = require('./errorHandler');
+
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024; // 2 MB
+const AVATAR_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+// Files are kept in memory and streamed straight to Cloudinary, so nothing is
+// ever written to the server's disk.
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_AVATAR_BYTES, files: 1 },
+  fileFilter: (req, file, cb) => {
+    if (!AVATAR_MIME_TYPES.includes(file.mimetype)) {
+      return cb(
+        new ApiError(400, 'Only JPEG, PNG or WebP images are allowed', [
+          { field: 'avatar', message: `Unsupported type: ${file.mimetype}` },
+        ])
+      );
+    }
+    return cb(null, true);
+  },
+});
+
+module.exports = {
+  avatarUpload: upload.single('avatar'),
+  MAX_AVATAR_BYTES,
+  AVATAR_MIME_TYPES,
+};
+</file>
+
+<file path="middleware/validate.js">
+'use strict';
+
+const { validationResult } = require('express-validator');
+
+/**
+ * Turns express-validator failures into the API error shape:
+ * { message, errors: [{ field, message }] }
+ */
+module.exports = (req, res, next) => {
+  const result = validationResult(req);
+  if (result.isEmpty()) return next();
+
+  return res.status(400).json({
+    message: 'Validation failed',
+    errors: result.array().map((error) => ({
+      field: error.path,
+      message: error.msg,
+    })),
+  });
+};
+</file>
+
+<file path="routes/auth.routes.js">
+'use strict';
+
+const express = require('express');
+const asyncHandler = require('../middleware/asyncHandler');
+const validate = require('../middleware/validate');
+const { registerRules, loginRules, updateMeRules } = require('../validators/auth.validators');
+const { register, login, me, updateMe } = require('../controllers/auth.controller');
+const { uploadAvatar } = require('../controllers/avatar.controller');
+const requireAuth = require('../middleware/auth');
+const { avatarUpload } = require('../middleware/upload');
+const { authRateLimiter } = require('../middleware/rateLimiter');
+
+const router = express.Router();
+
+router.post('/register', authRateLimiter, registerRules, validate, asyncHandler(register));
+router.post('/login', authRateLimiter, loginRules, validate, asyncHandler(login));
+
+router.get('/me', requireAuth, asyncHandler(me));
+router.put('/me', requireAuth, updateMeRules, validate, asyncHandler(updateMe));
+
+router.put('/avatar', requireAuth, avatarUpload, asyncHandler(uploadAvatar));
+
+module.exports = router;
+</file>
+
+<file path="routes/favorite.routes.js">
+'use strict';
+
+const express = require('express');
+const asyncHandler = require('../middleware/asyncHandler');
+const validate = require('../middleware/validate');
+const requireAuth = require('../middleware/auth');
+const { recipeIdRules, listFavoriteRules } = require('../validators/favorite.validators');
+const {
+  addFavorite,
+  removeFavorite,
+  listFavorites,
+} = require('../controllers/favorite.controller');
+
+const router = express.Router();
+
+// Every favorites route belongs to the signed-in user.
+router.use(requireAuth);
+
+router.get('/', listFavoriteRules, validate, asyncHandler(listFavorites));
+router.post('/:recipeId', recipeIdRules, validate, asyncHandler(addFavorite));
+router.delete('/:recipeId', recipeIdRules, validate, asyncHandler(removeFavorite));
+
+module.exports = router;
+</file>
+
+<file path="routes/health.routes.js">
+'use strict';
+
+const express = require('express');
+const asyncHandler = require('../middleware/asyncHandler');
+const { getHealth, getDbHealth } = require('../controllers/health.controller');
+
+const router = express.Router();
+
+router.get('/health', getHealth);
+router.get('/health/db', asyncHandler(getDbHealth));
+
+module.exports = router;
+</file>
+
+<file path="routes/index.js">
+'use strict';
+
+const express = require('express');
+const healthRoutes = require('./health.routes');
+const authRoutes = require('./auth.routes');
+const recipeRoutes = require('./recipe.routes');
+const favoriteRoutes = require('./favorite.routes');
+const pantryRoutes = require('./pantry.routes');
+const mealPlanRoutes = require('./mealPlan.routes');
+const shoppingRoutes = require('./shopping.routes');
+
+const router = express.Router();
+
+router.use(healthRoutes);
+router.use('/auth', authRoutes);
+router.use('/recipes', recipeRoutes);
+router.use('/favorites', favoriteRoutes);
+router.use('/pantry', pantryRoutes);
+router.use('/meal-plans', mealPlanRoutes);
+router.use('/shopping', shoppingRoutes);
+
+module.exports = router;
+</file>
+
+<file path="routes/mealPlan.routes.js">
+'use strict';
+
+const express = require('express');
+const asyncHandler = require('../middleware/asyncHandler');
+const validate = require('../middleware/validate');
+const requireAuth = require('../middleware/auth');
+const {
+  createMealPlanRules,
+  updateMealPlanRules,
+  mealPlanIdRules,
+  listMealPlanRules,
+} = require('../validators/mealPlan.validators');
+const {
+  listMealPlans,
+  createMealPlan,
+  updateMealPlan,
+  deleteMealPlan,
+} = require('../controllers/mealPlan.controller');
+
+const router = express.Router();
+
+// A meal plan belongs to the signed-in user only.
+router.use(requireAuth);
+
+router.get('/', listMealPlanRules, validate, asyncHandler(listMealPlans));
+router.post('/', createMealPlanRules, validate, asyncHandler(createMealPlan));
+router.put('/:id', mealPlanIdRules, updateMealPlanRules, validate, asyncHandler(updateMealPlan));
+router.delete('/:id', mealPlanIdRules, validate, asyncHandler(deleteMealPlan));
+
+module.exports = router;
+</file>
+
+<file path="routes/pantry.routes.js">
+'use strict';
+
+const express = require('express');
+const asyncHandler = require('../middleware/asyncHandler');
+const validate = require('../middleware/validate');
+const requireAuth = require('../middleware/auth');
+const {
+  createPantryRules,
+  updatePantryRules,
+  pantryIdRules,
+  listPantryRules,
+} = require('../validators/pantry.validators');
+const {
+  listPantryItems,
+  createPantryItem,
+  updatePantryItem,
+  deletePantryItem,
+} = require('../controllers/pantry.controller');
+
+const router = express.Router();
+
+// A pantry belongs to the signed-in user only.
+router.use(requireAuth);
+
+router.get('/', listPantryRules, validate, asyncHandler(listPantryItems));
+router.post('/', createPantryRules, validate, asyncHandler(createPantryItem));
+router.put('/:id', pantryIdRules, updatePantryRules, validate, asyncHandler(updatePantryItem));
+router.delete('/:id', pantryIdRules, validate, asyncHandler(deletePantryItem));
+
+module.exports = router;
+</file>
+
+<file path="routes/recipe.routes.js">
+'use strict';
+
+const express = require('express');
+const asyncHandler = require('../middleware/asyncHandler');
+const validate = require('../middleware/validate');
+const requireAuth = require('../middleware/auth');
+const {
+  createRecipeRules,
+  updateRecipeRules,
+  listRecipesRules,
+  recipeIdRules,
+} = require('../validators/recipe.validators');
+const {
+  listRecipes,
+  getRecipe,
+  createRecipe,
+  updateRecipe,
+  deleteRecipe,
+} = require('../controllers/recipe.controller');
+
+const router = express.Router();
+
+// Browsing recipes does not require an account.
+router.get('/', listRecipesRules, validate, asyncHandler(listRecipes));
+router.get('/:id', recipeIdRules, validate, asyncHandler(getRecipe));
+
+router.post('/', requireAuth, createRecipeRules, validate, asyncHandler(createRecipe));
+router.put('/:id', requireAuth, recipeIdRules, updateRecipeRules, validate, asyncHandler(updateRecipe));
+router.delete('/:id', requireAuth, recipeIdRules, validate, asyncHandler(deleteRecipe));
+
+module.exports = router;
+</file>
+
+<file path="routes/shopping.routes.js">
+'use strict';
+
+const express = require('express');
+const asyncHandler = require('../middleware/asyncHandler');
+const validate = require('../middleware/validate');
+const requireAuth = require('../middleware/auth');
+const {
+  createShoppingRules,
+  updateShoppingRules,
+  shoppingIdRules,
+  listShoppingRules,
+} = require('../validators/shopping.validators');
+const {
+  listShoppingItems,
+  createShoppingItem,
+  updateShoppingItem,
+  deleteShoppingItem,
+} = require('../controllers/shopping.controller');
+
+const router = express.Router();
+
+// A shopping list belongs to the signed-in user only.
+router.use(requireAuth);
+
+router.get('/', listShoppingRules, validate, asyncHandler(listShoppingItems));
+router.post('/', createShoppingRules, validate, asyncHandler(createShoppingItem));
+router.put('/:id', shoppingIdRules, updateShoppingRules, validate, asyncHandler(updateShoppingItem));
+router.delete('/:id', shoppingIdRules, validate, asyncHandler(deleteShoppingItem));
+
+module.exports = router;
+</file>
+
+<file path="utils/jwt.js">
+'use strict';
+
+const jwt = require('jsonwebtoken');
+const { env } = require('../config/env');
+
+const getSecret = () => {
+  if (!env.jwtSecret) {
+    throw new Error('JWT_SECRET is not configured');
+  }
+  return env.jwtSecret;
+};
+
+/**
+ * Signs an access token. The payload only carries the user id; everything else
+ * is loaded from the database on each request so revoked users stop working.
+ */
+const signToken = (userId) =>
+  jwt.sign({ userId }, getSecret(), { expiresIn: env.jwtExpiresIn });
+
+/**
+ * Verifies a token and returns its payload. Throws jsonwebtoken errors
+ * (TokenExpiredError / JsonWebTokenError) which the auth middleware maps to 401.
+ */
+const verifyToken = (token) => jwt.verify(token, getSecret());
+
+module.exports = { signToken, verifyToken };
+</file>
+
+<file path="utils/publicRecipe.js">
+'use strict';
+
+/**
+ * Whitelists what a recipe response may contain and shapes its relations, so
+ * every endpoint returns the same recipe object.
+ */
+const toPublicRecipe = (recipe) => ({
+  id: recipe.id,
+  title: recipe.title,
+  description: recipe.description,
+  imageUrl: recipe.imageUrl,
+  prepTime: recipe.prepTime,
+  category: recipe.category,
+  steps: recipe.steps,
+  createdAt: recipe.createdAt,
+  ingredients: (recipe.ingredients || []).map((ingredient) => ({
+    id: ingredient.id,
+    name: ingredient.name,
+    quantity: ingredient.quantity,
+    unit: ingredient.unit,
+  })),
+});
+
+module.exports = toPublicRecipe;
+</file>
+
+<file path="utils/publicUser.js">
+'use strict';
+
+/**
+ * Picks the fields that may leave the API. `passwordHash` is never included,
+ * so no endpoint can leak it by accident.
+ */
+const toPublicUser = (user) => ({
+  id: user.id,
+  name: user.name,
+  email: user.email,
+  avatarUrl: user.avatarUrl ?? null,
+  createdAt: user.createdAt,
+});
+
+module.exports = toPublicUser;
+</file>
+
+<file path="validators/auth.validators.js">
+'use strict';
+
+const { body } = require('express-validator');
+
+const email = () =>
+  body('email')
+    .trim()
+    .isEmail()
+    .withMessage('A valid email address is required')
+    .isLength({ max: 254 })
+    .withMessage('Email is too long')
+    .normalizeEmail();
+
+const registerRules = [
+  body('name')
+    .trim()
+    .isLength({ min: 2, max: 60 })
+    .withMessage('Name must be between 2 and 60 characters'),
+  email(),
+  body('password')
+    .isString()
+    .withMessage('Password must be a string')
+    .isLength({ min: 8, max: 72 })
+    .withMessage('Password must be between 8 and 72 characters'),
+];
+
+const loginRules = [
+  email(),
+  body('password').isString().withMessage('Password is required').notEmpty().withMessage('Password is required'),
+];
+
+const updateMeRules = [
+  body('name')
+    .optional()
+    .trim()
+    .isLength({ min: 2, max: 60 })
+    .withMessage('Name must be between 2 and 60 characters'),
+  body('email').optional().trim().isEmail().withMessage('A valid email address is required').isLength({ max: 254 }).withMessage('Email is too long'),
+];
+
+module.exports = { registerRules, loginRules, updateMeRules, email };
+</file>
+
+<file path="validators/favorite.validators.js">
+'use strict';
+
+const { param, query } = require('express-validator');
+
+const recipeIdRules = [
+  param('recipeId')
+    .isInt({ min: 1 })
+    .withMessage('Recipe id must be a positive integer')
+    .toInt(),
+];
+
+const listFavoriteRules = [
+  query('page').optional().isInt({ min: 1 }).withMessage('Page must be a positive integer').toInt(),
+  query('limit')
+    .optional()
+    .isInt({ min: 1, max: 50 })
+    .withMessage('Limit must be between 1 and 50')
+    .toInt(),
+];
+
+module.exports = { recipeIdRules, listFavoriteRules };
+</file>
+
+<file path="validators/mealPlan.validators.js">
+'use strict';
+
+const { body, param, query } = require('express-validator');
+
+const MEAL_TYPES = ['BREAKFAST', 'LUNCH', 'DINNER', 'SNACK'];
+
+const isCalendarDate = (value) => {
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+};
+
+const toCalendarDate = (value) => new Date(`${value}T00:00:00.000Z`);
+
+const dateRule = (field, chain) =>
+  chain
+    .isString()
+    .withMessage('Date must be a string')
+    .bail()
+    .matches(/^\d{4}-\d{2}-\d{2}$/)
+    .withMessage('Date must use the YYYY-MM-DD format')
+    .bail()
+    .custom(isCalendarDate)
+    .withMessage('Date must be a valid calendar date')
+    .customSanitizer(toCalendarDate);
+
+const mealTypeRule = (chain) =>
+  chain
+    .customSanitizer((value) => (typeof value === 'string' ? value.toUpperCase() : value))
+    .isIn(MEAL_TYPES)
+    .withMessage(`Meal type must be one of ${MEAL_TYPES.join(', ')}`);
+
+const recipeIdRule = (chain) =>
+  chain.isInt({ min: 1 }).withMessage('Recipe id must be a positive integer').toInt();
+
+const createMealPlanRules = [
+  recipeIdRule(body('recipeId')),
+  dateRule('date', body('date')),
+  mealTypeRule(body('mealType')),
+];
+
+const updateMealPlanRules = [
+  recipeIdRule(body('recipeId').optional()),
+  dateRule('date', body('date').optional()),
+  mealTypeRule(body('mealType').optional()),
+];
+
+const mealPlanIdRules = [
+  param('id').isInt({ min: 1 }).withMessage('Meal plan id must be a positive integer').toInt(),
+];
+
+const listMealPlanRules = [
+  query('page').optional().isInt({ min: 1 }).withMessage('Page must be a positive integer').toInt(),
+  query('limit')
+    .optional()
+    .isInt({ min: 1, max: 50 })
+    .withMessage('Limit must be between 1 and 50')
+    .toInt(),
+  dateRule('start', query('start').optional()),
+  dateRule('end', query('end').optional()),
+  query('end').custom((value, { req }) => {
+    if (req.query.start && req.query.end && req.query.end < req.query.start) {
+      throw new Error('End date must not be before start date');
+    }
+    return true;
+  }),
+];
+
+module.exports = {
+  MEAL_TYPES,
+  createMealPlanRules,
+  updateMealPlanRules,
+  mealPlanIdRules,
+  listMealPlanRules,
+};
+</file>
+
+<file path="validators/pantry.validators.js">
+'use strict';
+
+const { body, param, query } = require('express-validator');
+
+const name = () =>
+  body('name')
+    .isString()
+    .withMessage('Name must be a string')
+    .bail()
+    .trim()
+    .isLength({ min: 1, max: 80 })
+    .withMessage('Name must be between 1 and 80 characters');
+
+const quantity = () =>
+  body('quantity')
+    .isFloat({ gt: 0 })
+    .withMessage('Quantity must be a number greater than 0')
+    .toFloat();
+
+const unit = () =>
+  body('unit')
+    .isString()
+    .withMessage('Unit must be a string')
+    .bail()
+    .trim()
+    .isLength({ min: 1, max: 20 })
+    .withMessage('Unit must be between 1 and 20 characters');
+
+const createPantryRules = [name(), quantity(), unit()];
+
+const updatePantryRules = [name().optional(), quantity().optional(), unit().optional()];
+
+const pantryIdRules = [
+  param('id')
+    .isInt({ min: 1 })
+    .withMessage('Pantry item id must be a positive integer')
+    .toInt(),
+];
+
+const listPantryRules = [
+  query('page').optional().isInt({ min: 1 }).withMessage('Page must be a positive integer').toInt(),
+  query('limit')
+    .optional()
+    .isInt({ min: 1, max: 50 })
+    .withMessage('Limit must be between 1 and 50')
+    .toInt(),
+  query('q')
+    .optional()
+    .isString()
+    .withMessage('Search term must be a string')
+    .bail()
+    .trim()
+    .isLength({ max: 100 })
+    .withMessage('Search term must be at most 100 characters'),
+];
+
+module.exports = {
+  createPantryRules,
+  updatePantryRules,
+  pantryIdRules,
+  listPantryRules,
+};
+</file>
+
+<file path="validators/recipe.validators.js">
+'use strict';
+
+const { body, query, param } = require('express-validator');
+
+const title = () =>
+  body('title')
+    .isString()
+    .withMessage('Title must be a string')
+    .bail()
+    .trim()
+    .isLength({ min: 3, max: 120 })
+    .withMessage('Title must be between 3 and 120 characters');
+
+const description = () =>
+  body('description')
+    .isString()
+    .withMessage('Description must be a string')
+    .bail()
+    .trim()
+    .isLength({ min: 10, max: 2000 })
+    .withMessage('Description must be between 10 and 2000 characters');
+
+const imageUrl = () =>
+  body('imageUrl')
+    .isString()
+    .withMessage('Image URL must be a string')
+    .bail()
+    .trim()
+    .isURL({ require_protocol: true })
+    .withMessage('Image URL must be a valid http(s) URL');
+
+const prepTime = () =>
+  body('prepTime')
+    .isInt({ min: 1, max: 1440 })
+    .withMessage('Prep time must be a whole number of minutes between 1 and 1440')
+    .toInt();
+
+const category = () =>
+  body('category')
+    .isString()
+    .withMessage('Category must be a string')
+    .bail()
+    .trim()
+    .isLength({ min: 2, max: 50 })
+    .withMessage('Category must be between 2 and 50 characters');
+
+const steps = () =>
+  body('steps')
+    .isArray({ min: 1, max: 50 })
+    .withMessage('Steps must be an array of 1 to 50 entries');
+
+const stepEntries = () =>
+  body('steps.*')
+    .isString()
+    .withMessage('Each step must be a string')
+    .bail()
+    .trim()
+    .isLength({ min: 1, max: 500 })
+    .withMessage('Each step must be between 1 and 500 characters');
+
+const ingredients = () =>
+  body('ingredients')
+    .optional()
+    .isArray({ max: 50 })
+    .withMessage('Ingredients must be an array of at most 50 entries');
+
+const ingredientEntries = () => [
+  body('ingredients.*.name')
+    .isString()
+    .withMessage('Ingredient name must be a string')
+    .bail()
+    .trim()
+    .isLength({ min: 1, max: 80 })
+    .withMessage('Ingredient name must be between 1 and 80 characters'),
+  body('ingredients.*.quantity')
+    .isFloat({ gt: 0 })
+    .withMessage('Ingredient quantity must be a number greater than 0')
+    .toFloat(),
+  body('ingredients.*.unit')
+    .isString()
+    .withMessage('Ingredient unit must be a string')
+    .bail()
+    .trim()
+    .isLength({ min: 1, max: 20 })
+    .withMessage('Ingredient unit must be between 1 and 20 characters'),
+];
+
+const createRecipeRules = [
+  title(),
+  description(),
+  imageUrl(),
+  prepTime(),
+  category(),
+  steps(),
+  stepEntries(),
+  ingredients(),
+  ...ingredientEntries(),
+];
+
+const updateRecipeRules = [
+  title().optional(),
+  description().optional(),
+  imageUrl().optional(),
+  prepTime().optional(),
+  category().optional(),
+  body('steps').optional().isArray({ min: 1, max: 50 }).withMessage('Steps must be an array of 1 to 50 entries'),
+  stepEntries(),
+  ingredients(),
+  ...ingredientEntries(),
+];
+
+const listRecipesRules = [
+  query('page').optional().isInt({ min: 1 }).withMessage('Page must be a positive integer').toInt(),
+  query('limit')
+    .optional()
+    .isInt({ min: 1, max: 50 })
+    .withMessage('Limit must be between 1 and 50')
+    .toInt(),
+  query('maxPrepTime')
+    .optional()
+    .isInt({ min: 1, max: 1440 })
+    .withMessage('maxPrepTime must be between 1 and 1440 minutes')
+    .toInt(),
+  query('q')
+    .optional()
+    .isString()
+    .withMessage('Search term must be a string')
+    .bail()
+    .trim()
+    .isLength({ max: 100 })
+    .withMessage('Search term must be at most 100 characters'),
+  query('category')
+    .optional()
+    .isString()
+    .withMessage('Category must be a string')
+    .bail()
+    .trim()
+    .isLength({ min: 2, max: 50 })
+    .withMessage('Category must be between 2 and 50 characters'),
+];
+
+const recipeIdRules = [
+  param('id')
+    .isInt({ min: 1 })
+    .withMessage('Recipe id must be a positive integer')
+    .toInt(),
+];
+
+module.exports = {
+  createRecipeRules,
+  updateRecipeRules,
+  listRecipesRules,
+  recipeIdRules,
+};
+</file>
+
+<file path="validators/shopping.validators.js">
+'use strict';
+
+const { body, param, query } = require('express-validator');
+
+const name = () =>
+  body('name')
+    .isString()
+    .withMessage('Name must be a string')
+    .bail()
+    .trim()
+    .isLength({ min: 1, max: 80 })
+    .withMessage('Name must be between 1 and 80 characters');
+
+const quantity = () =>
+  body('quantity')
+    .isFloat({ gt: 0 })
+    .withMessage('Quantity must be a number greater than 0')
+    .toFloat();
+
+const unit = () =>
+  body('unit')
+    .optional({ nullable: true })
+    .isString()
+    .withMessage('Unit must be a string')
+    .bail()
+    .trim()
+    .isLength({ min: 1, max: 20 })
+    .withMessage('Unit must be between 1 and 20 characters');
+
+const checked = () =>
+  body('checked').optional().isBoolean().withMessage('Checked must be a boolean').toBoolean();
+
+const createShoppingRules = [name(), quantity(), unit(), checked()];
+
+const updateShoppingRules = [
+  name().optional(),
+  quantity().optional(),
+  unit(),
+  checked(),
+];
+
+const shoppingIdRules = [
+  param('id').isInt({ min: 1 }).withMessage('Shopping item id must be a positive integer').toInt(),
+];
+
+const listShoppingRules = [
+  query('page').optional().isInt({ min: 1 }).withMessage('Page must be a positive integer').toInt(),
+  query('limit')
+    .optional()
+    .isInt({ min: 1, max: 50 })
+    .withMessage('Limit must be between 1 and 50')
+    .toInt(),
+  query('q')
+    .optional()
+    .isString()
+    .withMessage('Search term must be a string')
+    .bail()
+    .trim()
+    .isLength({ max: 100 })
+    .withMessage('Search term must be at most 100 characters'),
+  query('checked')
+    .optional()
+    .isBoolean()
+    .withMessage('Checked must be true or false')
+    .toBoolean(),
+];
+
+module.exports = {
+  createShoppingRules,
+  updateShoppingRules,
+  shoppingIdRules,
+  listShoppingRules,
+};
+</file>
+
+<file path="app.js">
+'use strict';
+
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const morgan = require('morgan');
+
+const { env, isProduction } = require('./config/env');
+const apiRoutes = require('./routes');
+const notFound = require('./middleware/notFound');
+const { globalRateLimiter } = require('./middleware/rateLimiter');
+const errorHandler = require('./middleware/errorHandler');
+
+const app = express();
+
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+
+const allowedOrigins =
+  env.corsOrigin === '*'
+    ? '*'
+    : env.corsOrigin.split(',').map((origin) => origin.trim()).filter(Boolean);
+
+app.use(helmet());
+app.use(
+  cors({
+    origin: allowedOrigins,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  })
+);
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
+
+if (!isProduction) {
+  app.use(morgan('dev'));
+}
+
+app.use('/api', globalRateLimiter, apiRoutes);
+
+// Root hint (not part of the public contract, handy for smoke checks)
+app.get('/', (req, res) => {
+  res.json({ name: 'CookIT API', docs: '/api/health' });
+});
+
+app.use(notFound);
+app.use(errorHandler);
+
+module.exports = app;
+</file>
+
+<file path="server.js">
+'use strict';
+
+const app = require('./app');
+const { env, assertProductionConfig } = require('./config/env');
+
+assertProductionConfig();
+
+const server = app.listen(env.port, '0.0.0.0', () => {
+  console.log(`CookIT API listening on http://localhost:${env.port} (${env.nodeEnv})`);
+});
+
+const shutdown = (signal) => {
+  console.log(`\n${signal} received, shutting down...`);
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(1), 10000).unref();
+};
+
+['SIGINT', 'SIGTERM'].forEach((signal) => {
+  process.on(signal, () => shutdown(signal));
+});
+
+module.exports = server;
+</file>
+
+</files>

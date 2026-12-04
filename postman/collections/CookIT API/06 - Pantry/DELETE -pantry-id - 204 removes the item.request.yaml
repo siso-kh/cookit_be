@@ -1,0 +1,15 @@
+$kind: http-request
+name: DELETE /pantry/:id - 204 removes the item
+url: "{{baseUrl}}/pantry/{{pantryId}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Collection guard: response never exposes passwordHash', function () {
+        pm.expect(pm.response.text()).to.not.include('passwordHash');
+      });
+      pm.test('status is 204', function () { pm.response.to.have.status(204); });
+      pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });
+      pm.test('sends no body', function () { pm.expect(pm.response.text()).to.eql(''); });
+    language: text/javascript
+order: 17000

@@ -1,0 +1,51 @@
+$kind: http-request
+name: POST /recipes - 201 creates a recipe
+url: "{{baseUrl}}/recipes"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Test Kitchen Ratatouille",
+      "description": "A quick roasted vegetable stew used by the automated recipe tests.",
+      "imageUrl": "https://picsum.photos/seed/cookit-test/800/600",
+      "prepTime": 35,
+      "category": "Dinner",
+      "steps": [
+        "Chop the vegetables.",
+        "Roast them with herbs until tender."
+      ],
+      "ingredients": [
+        {
+          "name": "Aubergine",
+          "quantity": 1,
+          "unit": "pcs"
+        },
+        {
+          "name": "Courgette",
+          "quantity": 2,
+          "unit": "pcs"
+        },
+        {
+          "name": "Olive oil",
+          "quantity": 3,
+          "unit": "tbsp"
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Collection guard: response never exposes passwordHash', function () {
+        pm.expect(pm.response.text()).to.not.include('passwordHash');
+      });
+      pm.test('status is 201', function () { pm.response.to.have.status(201); });
+      pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });
+      pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });
+      pm.test('returns the created recipe', function () { const r = pm.response.json().recipe; pm.expect(r).to.be.an('object'); pm.expect(r.id).to.be.a('number'); pm.expect(r.title).to.eql('Test Kitchen Ratatouille'); pm.expect(r.steps).to.have.lengthOf(2); pm.expect(r.ingredients).to.have.lengthOf(3); });
+      pm.test('keeps ingredient details', function () { const ing = pm.response.json().recipe.ingredients[0]; pm.expect(ing.name).to.be.a('string'); pm.expect(ing.quantity).to.be.a('number'); pm.expect(ing.unit).to.be.a('string'); });
+      pm.test('saves recipeId for later requests', function () { pm.environment.set('recipeId', pm.response.json().recipe.id); });
+    language: text/javascript
+order: 10000

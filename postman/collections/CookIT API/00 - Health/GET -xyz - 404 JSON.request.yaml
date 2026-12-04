@@ -1,0 +1,15 @@
+$kind: http-request
+name: GET /xyz - 404 JSON
+url: "{{baseUrl}}/xyz"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 404', function () { pm.response.to.have.status(404); });
+      pm.test('response is JSON (never HTML)', function () { pm.response.to.be.json; });
+      pm.test('has a message string', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });
+      pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });
+    language: text/javascript
+order: 2000

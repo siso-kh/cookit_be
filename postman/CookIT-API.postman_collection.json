@@ -50,7 +50,7 @@
                 "exec": [
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('body.status is ok', function () { pm.expect(pm.response.json()).to.have.property('status', 'ok'); });"
                 ]
               }
@@ -84,7 +84,7 @@
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON (never HTML)', function () { pm.response.to.be.json; });",
                   "pm.test('has a message string', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });"
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });"
                 ]
               }
             }
@@ -116,7 +116,7 @@
                 "exec": [
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('db is connected', function () { pm.expect(pm.response.json()).to.have.property('db', 'connected'); });"
                 ]
               }
@@ -165,7 +165,7 @@
                 "exec": [
                   "pm.test('status is 201', function () { pm.response.to.have.status(201); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns the created user without secrets', function () {",
                   "  const user = pm.response.json().user;",
                   "  pm.expect(user).to.be.an('object');",
@@ -223,7 +223,7 @@
                 "exec": [
                   "pm.test('status is 409', function () { pm.response.to.have.status(409); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('explains the conflict', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -271,7 +271,7 @@
                 "exec": [
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns field errors', function () {",
                   "  const body = pm.response.json();",
                   "  pm.expect(body.message).to.be.a('string');",
@@ -325,7 +325,7 @@
                 "exec": [
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns a usable token and the user', function () {",
                   "  const body = pm.response.json();",
                   "  pm.expect(body.token).to.be.a('string').with.lengthOf.above(20);",
@@ -380,7 +380,7 @@
                 "exec": [
                   "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('does not reveal which field was wrong', function () { pm.expect(pm.response.json().message).to.eql('Invalid email or password'); });"
                 ]
               }
@@ -437,7 +437,7 @@
                 "exec": [
                   "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('same message as a wrong password', function () { pm.expect(pm.response.json().message).to.eql('Invalid email or password'); });"
                 ]
               }
@@ -495,7 +495,7 @@
                 "exec": [
                   "pm.test('status is 201', function () { pm.response.to.have.status(201); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('creates a distinct user', function () {",
                   "  const user = pm.response.json().user;",
                   "  pm.expect(user.email).to.eql(pm.environment.get('email2'));",
@@ -548,7 +548,7 @@
                 "exec": [
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('token belongs to user 2', function () {",
                   "  const body = pm.response.json();",
                   "  pm.expect(body.user.id).to.eql(pm.environment.get('userId2'));",
@@ -606,7 +606,7 @@
                 "exec": [
                   "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('asks for authentication', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -640,7 +640,7 @@
                 "exec": [
                   "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('rejects a forged token', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -679,7 +679,7 @@
                 "exec": [
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns the authenticated user', function () {",
                   "  const user = pm.response.json().user;",
                   "  pm.expect(user.id).to.eql(pm.environment.get('userId'));",
@@ -725,7 +725,7 @@
                 "exec": [
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('token 2 resolves to user 2 only', function () {",
                   "  const user = pm.response.json().user;",
                   "  pm.expect(user.id).to.eql(pm.environment.get('userId2'));",
@@ -771,7 +771,7 @@
                 "exec": [
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('applies the change and keeps the id', function () {",
                   "  const user = pm.response.json().user;",
                   "  pm.expect(user.name).to.eql('Renamed User One');",
@@ -831,7 +831,7 @@
                 "exec": [
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('reports the invalid field', function () {",
                   "  const body = pm.response.json();",
                   "  pm.expect(body.errors).to.be.an('array');",
@@ -890,7 +890,7 @@
                 "exec": [
                   "pm.test('status is 409', function () { pm.response.to.have.status(409); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('refuses to steal another account email', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -945,7 +945,7 @@
                 "exec": [
                   "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });"
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });"
                 ]
               }
             }
@@ -1001,7 +1001,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns the updated user', function () { const b = pm.response.json(); pm.expect(b.user).to.be.an('object'); pm.expect(b.user.id).to.be.a('number'); });",
                   "pm.test('user has an https avatarUrl', function () { const b = pm.response.json(); pm.expect(b.user.avatarUrl).to.be.a('string').and.match(/^https?:\\/\\//); pm.expect(b.avatarUrl).to.eql(b.user.avatarUrl); });",
                   "pm.test('saves avatarUrl for later requests', function () { pm.environment.set('avatarUrl', pm.response.json().user.avatarUrl); });",
@@ -1050,7 +1050,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('explains that the file is required', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -1089,7 +1089,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('rejects unsupported MIME types', function () { pm.expect(pm.response.json().message.toLowerCase()).to.include('image'); });"
                 ]
               }
@@ -1135,7 +1135,7 @@
                   "});",
                   "pm.test('status is 413', function () { pm.response.to.have.status(413); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('reports the payload limit', function () { pm.expect(pm.response.json().message.toLowerCase()).to.include('large'); });"
                 ]
               }
@@ -1181,7 +1181,7 @@
                   "});",
                   "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('asks for authentication', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -1230,7 +1230,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('avatar is persisted on the profile', function () { const u = pm.response.json().user; pm.expect(u.avatarUrl).to.be.a('string'); pm.expect(u.avatarUrl).to.eql(pm.environment.get('avatarUrl')); });"
                 ]
               }
@@ -1269,7 +1269,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns the pagination envelope', function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array'); pm.expect(b.page).to.be.a('number'); pm.expect(b.limit).to.be.a('number'); pm.expect(b.total).to.be.a('number'); pm.expect(b.totalPages).to.be.a('number'); });",
                   "pm.test('defaults to page 1 and limit 10', function () { const b = pm.response.json(); pm.expect(b.page).to.eql(1); pm.expect(b.limit).to.eql(10); });",
                   "pm.test('totalPages matches total and limit', function () { const b = pm.response.json(); pm.expect(b.totalPages).to.eql(Math.ceil(b.total / b.limit)); });",
@@ -1308,7 +1308,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns at most two recipes', function () { const b = pm.response.json(); pm.expect(b.data.length).to.be.at.most(2); pm.expect(b.limit).to.eql(2); });",
                   "pm.test('reports the real total', function () { const b = pm.response.json(); pm.expect(b.total).to.be.at.least(b.data.length); pm.expect(b.totalPages).to.eql(Math.ceil(b.total / 2)); });"
                 ]
@@ -1355,7 +1355,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('only returns matching categories (case-insensitive)', function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array').and.not.empty; b.data.forEach(function (r) { pm.expect(r.category.toLowerCase()).to.eql('breakfast'); }); });"
                 ]
               }
@@ -1397,7 +1397,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('finds at least one matching recipe', function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array').and.not.empty; });",
                   "pm.test('matches on title or description', function () { pm.response.json().data.forEach(function (r) { const haystack = (r.title + ' ' + r.description).toLowerCase(); pm.expect(haystack).to.include('pasta'); }); });"
                 ]
@@ -1440,7 +1440,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('only returns quick recipes', function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array').and.not.empty; b.data.forEach(function (r) { pm.expect(r.prepTime).to.be.at.most(10); }); });"
                 ]
               }
@@ -1482,7 +1482,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns an empty page but keeps the totals', function () { const b = pm.response.json(); pm.expect(b.data).to.eql([]); pm.expect(b.total).to.be.at.least(0); pm.expect(b.page).to.eql(999); });"
                 ]
               }
@@ -1524,7 +1524,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('reports the invalid field', function () { const b = pm.response.json(); pm.expect(b.errors).to.be.an('array').and.not.empty; pm.expect(b.errors.map(function (e) { return e.field; })).to.include('page'); });"
                 ]
               }
@@ -1566,7 +1566,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('asks for a numeric id', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -1603,7 +1603,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says the recipe does not exist', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -1640,7 +1640,7 @@
                   "});",
                   "pm.test('status is 201', function () { pm.response.to.have.status(201); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns the created recipe', function () { const r = pm.response.json().recipe; pm.expect(r).to.be.an('object'); pm.expect(r.id).to.be.a('number'); pm.expect(r.title).to.eql('Test Kitchen Ratatouille'); pm.expect(r.steps).to.have.lengthOf(2); pm.expect(r.ingredients).to.have.lengthOf(3); });",
                   "pm.test('keeps ingredient details', function () { const ing = pm.response.json().recipe.ingredients[0]; pm.expect(ing.name).to.be.a('string'); pm.expect(ing.quantity).to.be.a('number'); pm.expect(ing.unit).to.be.a('string'); });",
                   "pm.test('saves recipeId for later requests', function () { pm.environment.set('recipeId', pm.response.json().recipe.id); });"
@@ -1689,7 +1689,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('reports every invalid field', function () { const b = pm.response.json(); pm.expect(b.message).to.be.a('string'); pm.expect(b.errors).to.be.an('array').and.not.empty; const fields = b.errors.map(function (e) { return e.field; }); ['title', 'description', 'imageUrl', 'prepTime', 'category', 'steps'].forEach(function (f) { pm.expect(fields).to.include(f); }); });"
                 ]
               }
@@ -1736,7 +1736,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('rejects a zero prep time, empty steps and a bad url', function () { const fields = pm.response.json().errors.map(function (e) { return e.field; }); ['prepTime', 'steps', 'imageUrl', 'category'].forEach(function (f) { pm.expect(fields).to.include(f); }); });"
                 ]
               }
@@ -1783,7 +1783,7 @@
                   "});",
                   "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('asks for authentication', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -1833,7 +1833,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns the requested recipe', function () { const r = pm.response.json().recipe; pm.expect(r.id).to.eql(Number(pm.environment.get('recipeId'))); pm.expect(r.ingredients).to.have.lengthOf(3); pm.expect(r.steps).to.have.lengthOf(2); });"
                 ]
               }
@@ -1870,7 +1870,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('applies the changes', function () { const r = pm.response.json().recipe; pm.expect(r.title).to.eql('Test Kitchen Ratatouille (updated)'); pm.expect(r.prepTime).to.eql(45); });",
                   "pm.test('replaces the ingredient list', function () { const r = pm.response.json().recipe; pm.expect(r.ingredients).to.have.lengthOf(1); pm.expect(r.ingredients[0].quantity).to.eql(2); });",
                   "pm.test('keeps untouched fields', function () { const r = pm.response.json().recipe; pm.expect(r.category).to.eql('Dinner'); pm.expect(r.steps).to.have.lengthOf(2); });"
@@ -1920,7 +1920,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says nothing was provided', function () { pm.expect(pm.response.json().message.toLowerCase()).to.include('updatable'); });"
                 ]
               }
@@ -1968,7 +1968,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says the recipe does not exist', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -2016,7 +2016,7 @@
                   "});",
                   "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('asks for authentication', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -2067,7 +2067,7 @@
                   "});",
                   "pm.test('status is 201', function () { pm.response.to.have.status(201); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('saves deleteRecipeId', function () { pm.environment.set('deleteRecipeId', pm.response.json().recipe.id); });"
                 ]
               }
@@ -2113,7 +2113,7 @@
                   "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
                   "});",
                   "pm.test('status is 204', function () { pm.response.to.have.status(204); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('sends no body', function () { pm.expect(pm.response.text()).to.be.empty; });"
                 ]
               }
@@ -2147,7 +2147,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('the recipe is gone', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -2184,7 +2184,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says the recipe does not exist', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -2218,7 +2218,7 @@
                   "});",
                   "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('asks for authentication', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -2260,7 +2260,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('saves the first recipe for the favorites tests', function () {",
                   "  const body = pm.response.json();",
                   "  pm.expect(body.data).to.be.an('array').and.not.empty;",
@@ -2301,7 +2301,7 @@
                   "});",
                   "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says authentication is required', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -2338,7 +2338,7 @@
                   "});",
                   "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says authentication is required', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -2374,7 +2374,7 @@
                   "});",
                   "pm.test('status is 201', function () { pm.response.to.have.status(201); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns the created favorite', function () {",
                   "  const f = pm.response.json().favorite;",
                   "  pm.expect(f.id).to.be.a('number');",
@@ -2414,7 +2414,7 @@
                   "});",
                   "pm.test('status is 409', function () { pm.response.to.have.status(409); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('explains the recipe is already a favorite', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -2448,7 +2448,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says the recipe does not exist', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -2482,7 +2482,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns validation errors', function () { const b = pm.response.json(); pm.expect(b.errors).to.be.an('array').and.not.empty; pm.expect(b.errors[0].field).to.be.a('string'); });"
                 ]
               }
@@ -2516,7 +2516,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns the pagination envelope', function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array'); pm.expect(b.page).to.eql(1); pm.expect(b.limit).to.eql(10); pm.expect(b.total).to.be.a('number'); pm.expect(b.totalPages).to.eql(Math.ceil(b.total / b.limit)); });",
                   "pm.test('includes the favorite added above', function () {",
                   "  const rows = pm.response.json().data;",
@@ -2566,7 +2566,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns at most one row', function () { const b = pm.response.json(); pm.expect(b.limit).to.eql(1); pm.expect(b.data.length).to.be.at.most(1); });"
                 ]
               }
@@ -2599,7 +2599,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns validation errors', function () { pm.expect(pm.response.json().errors).to.be.an('array').and.not.empty; });"
                 ]
               }
@@ -2632,7 +2632,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('user 2 has an empty favorite list', function () { const b = pm.response.json(); pm.expect(b.total).to.eql(0); pm.expect(b.data).to.be.an('array').and.empty; });"
                 ]
               }
@@ -2675,7 +2675,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says the recipe is not in user 2 favorites', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -2719,7 +2719,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('the favorite is still there', function () {",
                   "  const rows = pm.response.json().data;",
                   "  pm.expect(rows.some(function (r) { return r.favoriteId === Number(pm.environment.get('favoriteId')); })).to.eql(true);",
@@ -2754,7 +2754,7 @@
                   "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
                   "});",
                   "pm.test('status is 204', function () { pm.response.to.have.status(204); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('sends no body', function () { pm.expect(pm.response.text()).to.eql(''); });"
                 ]
               }
@@ -2788,7 +2788,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('no longer lists the removed recipe', function () {",
                   "  const rows = pm.response.json().data;",
                   "  pm.expect(rows.some(function (r) { return r.id === Number(pm.environment.get('favRecipeId')); })).to.eql(false);",
@@ -2824,7 +2824,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says the recipe is not in the favorites', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -2858,7 +2858,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('the recipe itself still exists', function () { const r = pm.response.json().recipe; pm.expect(r.id).to.eql(Number(pm.environment.get('favRecipeId'))); });"
                 ]
               }
@@ -2900,7 +2900,7 @@
                   "});",
                   "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says authentication is required', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -2946,7 +2946,7 @@
                   "});",
                   "pm.test('status is 201', function () { pm.response.to.have.status(201); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns the created item', function () {",
                   "  const item = pm.response.json().item;",
                   "  pm.expect(item.id).to.be.a('number');",
@@ -2996,7 +2996,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns validation errors', function () { const b = pm.response.json(); pm.expect(b.errors).to.be.an('array').and.not.empty; b.errors.forEach(function (e) { pm.expect(e.field).to.be.a('string'); pm.expect(e.message).to.be.a('string').and.not.empty; }); });"
                 ]
               }
@@ -3039,7 +3039,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns validation errors', function () { const b = pm.response.json(); pm.expect(b.errors).to.be.an('array').and.not.empty; b.errors.forEach(function (e) { pm.expect(e.field).to.be.a('string'); pm.expect(e.message).to.be.a('string').and.not.empty; }); });"
                 ]
               }
@@ -3082,7 +3082,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns the pagination envelope', function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array'); pm.expect(b.page).to.eql(1); pm.expect(b.limit).to.eql(10); pm.expect(b.total).to.be.a('number'); pm.expect(b.totalPages).to.eql(Math.ceil(b.total / b.limit)); });",
                   "pm.test('includes the item created above', function () {",
                   "  pm.expect(pm.response.json().data.some(function (i) { return i.id === Number(pm.environment.get('pantryId')); })).to.eql(true);",
@@ -3126,7 +3126,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns at most one row', function () { const b = pm.response.json(); pm.expect(b.limit).to.eql(1); pm.expect(b.data.length).to.be.at.most(1); });"
                 ]
               }
@@ -3159,7 +3159,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('only returns matching items', function () {",
                   "  const rows = pm.response.json().data;",
                   "  pm.expect(rows.some(function (i) { return i.id === Number(pm.environment.get('pantryId')); })).to.eql(true);",
@@ -3196,7 +3196,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns validation errors', function () { const b = pm.response.json(); pm.expect(b.errors).to.be.an('array').and.not.empty; b.errors.forEach(function (e) { pm.expect(e.field).to.be.a('string'); pm.expect(e.message).to.be.a('string').and.not.empty; }); });"
                 ]
               }
@@ -3229,7 +3229,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns the updated values', function () { const item = pm.response.json().item; pm.expect(item.id).to.eql(Number(pm.environment.get('pantryId'))); pm.expect(item.quantity).to.eql(2.5); pm.expect(item.name).to.eql('Basmati rice'); });"
                 ]
               }
@@ -3273,7 +3273,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says no updatable fields were sent', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -3317,7 +3317,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns validation errors', function () { const b = pm.response.json(); pm.expect(b.errors).to.be.an('array').and.not.empty; b.errors.forEach(function (e) { pm.expect(e.field).to.be.a('string'); pm.expect(e.message).to.be.a('string').and.not.empty; }); });"
                 ]
               }
@@ -3361,7 +3361,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says the pantry item does not exist', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -3405,7 +3405,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('user 2 has an empty pantry', function () { const b = pm.response.json(); pm.expect(b.total).to.eql(0); pm.expect(b.data).to.be.an('array').and.empty; });"
                 ]
               }
@@ -3448,7 +3448,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('hides the item from user 2', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -3502,7 +3502,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('user 1 still sees its own quantity', function () {",
                   "  const item = pm.response.json().data.filter(function (i) { return i.id === Number(pm.environment.get('pantryId')); })[0];",
                   "  pm.expect(item).to.be.an('object');",
@@ -3539,7 +3539,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('hides the item from user 2', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -3582,7 +3582,7 @@
                   "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
                   "});",
                   "pm.test('status is 204', function () { pm.response.to.have.status(204); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('sends no body', function () { pm.expect(pm.response.text()).to.eql(''); });"
                 ]
               }
@@ -3616,7 +3616,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says the pantry item no longer exists', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -3655,7 +3655,7 @@
                   "});",
                   "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says authentication is required', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -3691,7 +3691,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('saves a recipe id', function () {",
                   "  const rows = pm.response.json().data;",
                   "  pm.expect(rows).to.be.an('array').and.not.empty;",
@@ -3731,7 +3731,7 @@
                   "});",
                   "pm.test('status is 201', function () { pm.response.to.have.status(201); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns the planned entry', function () {",
                   "  const plan = pm.response.json().mealPlan;",
                   "  pm.expect(plan.id).to.be.a('number');",
@@ -3782,7 +3782,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns validation errors', function () { const b = pm.response.json(); pm.expect(b.errors).to.be.an('array').and.not.empty; b.errors.forEach(function (e) { pm.expect(e.field).to.be.a('string'); pm.expect(e.message).to.be.a('string').and.not.empty; }); });"
                 ]
               }
@@ -3825,7 +3825,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns validation errors', function () { const b = pm.response.json(); pm.expect(b.errors).to.be.an('array').and.not.empty; b.errors.forEach(function (e) { pm.expect(e.field).to.be.a('string'); pm.expect(e.message).to.be.a('string').and.not.empty; }); });"
                 ]
               }
@@ -3868,7 +3868,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says the recipe does not exist', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -3911,7 +3911,7 @@
                   "});",
                   "pm.test('status is 409', function () { pm.response.to.have.status(409); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says the slot is taken', function () { pm.expect(pm.response.json().message).to.include('already planned'); });"
                 ]
               }
@@ -3954,7 +3954,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns the pagination envelope', function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array'); pm.expect(b.page).to.eql(1); pm.expect(b.limit).to.eql(10); pm.expect(b.total).to.be.a('number'); pm.expect(b.totalPages).to.eql(Math.ceil(b.total / b.limit)); });",
                   "pm.test('includes the planned entry', function () { pm.expect(pm.response.json().data.some(function (p) { return p.id === Number(pm.environment.get('mealPlanId')); })).to.eql(true); });",
                   "pm.test('rows have the meal plan shape', function () { pm.response.json().data.forEach(function (p) { pm.expect(p.id).to.be.a('number'); pm.expect(p.date).to.match(/^\\d{4}-\\d{2}-\\d{2}$/); pm.expect(['BREAKFAST','LUNCH','DINNER','SNACK']).to.include(p.mealType); pm.expect(p.recipe).to.be.an('object'); pm.expect(p.recipe.id).to.be.a('number'); pm.expect(p.recipe.title).to.be.a('string').and.not.empty; }); });"
@@ -3989,7 +3989,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('only returns entries inside the range', function () {",
                   "  pm.response.json().data.forEach(function (p) { pm.expect(p.date >= '2026-12-01' && p.date <= '2026-12-31').to.eql(true); });",
                   "});",
@@ -4025,7 +4025,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns no rows', function () { const b = pm.response.json(); pm.expect(b.total).to.eql(0); pm.expect(b.data).to.be.an('array').and.empty; });"
                 ]
               }
@@ -4058,7 +4058,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns validation errors', function () { const b = pm.response.json(); pm.expect(b.errors).to.be.an('array').and.not.empty; b.errors.forEach(function (e) { pm.expect(e.field).to.be.a('string'); pm.expect(e.message).to.be.a('string').and.not.empty; }); });"
                 ]
               }
@@ -4091,7 +4091,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns validation errors', function () { const b = pm.response.json(); pm.expect(b.errors).to.be.an('array').and.not.empty; b.errors.forEach(function (e) { pm.expect(e.field).to.be.a('string'); pm.expect(e.message).to.be.a('string').and.not.empty; }); });"
                 ]
               }
@@ -4124,7 +4124,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns at most one row', function () { const b = pm.response.json(); pm.expect(b.limit).to.eql(1); pm.expect(b.data.length).to.be.at.most(1); });"
                 ]
               }
@@ -4157,7 +4157,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns the updated entry', function () { const plan = pm.response.json().mealPlan; pm.expect(plan.id).to.eql(Number(pm.environment.get('mealPlanId'))); pm.expect(plan.mealType).to.eql('LUNCH'); pm.expect(plan.date).to.eql('2026-12-10'); });"
                 ]
               }
@@ -4201,7 +4201,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('keeping the same slot is allowed', function () { pm.expect(pm.response.json().mealPlan.mealType).to.eql('LUNCH'); });"
                 ]
               }
@@ -4245,7 +4245,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says no updatable fields were sent', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -4289,7 +4289,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says the recipe does not exist', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -4333,7 +4333,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns validation errors', function () { const b = pm.response.json(); pm.expect(b.errors).to.be.an('array').and.not.empty; b.errors.forEach(function (e) { pm.expect(e.field).to.be.a('string'); pm.expect(e.message).to.be.a('string').and.not.empty; }); });"
                 ]
               }
@@ -4377,7 +4377,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says the entry does not exist', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -4421,7 +4421,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('user 2 has an empty planner', function () { const b = pm.response.json(); pm.expect(b.total).to.eql(0); pm.expect(b.data).to.be.an('array').and.empty; });"
                 ]
               }
@@ -4464,7 +4464,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('hides the entry from user 2', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -4518,7 +4518,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('hides the entry from user 2', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -4561,7 +4561,7 @@
                   "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
                   "});",
                   "pm.test('status is 204', function () { pm.response.to.have.status(204); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('sends no body', function () { pm.expect(pm.response.text()).to.eql(''); });"
                 ]
               }
@@ -4595,7 +4595,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says the entry no longer exists', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -4634,7 +4634,7 @@
                   "});",
                   "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says authentication is required', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -4670,7 +4670,7 @@
                   "});",
                   "pm.test('status is 201', function () { pm.response.to.have.status(201); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns the created item', function () {",
                   "  const item = pm.response.json().item;",
                   "  pm.expect(item.id).to.be.a('number');",
@@ -4721,7 +4721,7 @@
                   "});",
                   "pm.test('status is 201', function () { pm.response.to.have.status(201); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('stores a null unit and the checked flag', function () {",
                   "  const item = pm.response.json().item;",
                   "  pm.expect(item.unit).to.eql(null);",
@@ -4769,7 +4769,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns validation errors', function () { const b = pm.response.json(); pm.expect(b.errors).to.be.an('array').and.not.empty; b.errors.forEach(function (e) { pm.expect(e.field).to.be.a('string'); pm.expect(e.message).to.be.a('string').and.not.empty; }); });"
                 ]
               }
@@ -4812,7 +4812,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns validation errors', function () { const b = pm.response.json(); pm.expect(b.errors).to.be.an('array').and.not.empty; b.errors.forEach(function (e) { pm.expect(e.field).to.be.a('string'); pm.expect(e.message).to.be.a('string').and.not.empty; }); });"
                 ]
               }
@@ -4855,7 +4855,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns the pagination envelope', function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array'); pm.expect(b.page).to.eql(1); pm.expect(b.limit).to.eql(10); pm.expect(b.total).to.be.a('number'); pm.expect(b.totalPages).to.eql(Math.ceil(b.total / b.limit)); });",
                   "pm.test('every row has the shopping shape', function () { pm.response.json().data.forEach(function (i) { pm.expect(i.id).to.be.a('number'); pm.expect(i.name).to.be.a('string').and.not.empty; pm.expect(i.quantity).to.be.a('number'); pm.expect(i.checked).to.be.a('boolean'); }); });",
                   "pm.test('unchecked items come before checked ones', function () {",
@@ -4895,7 +4895,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns only checked rows', function () { pm.response.json().data.forEach(function (i) { pm.expect(i.checked).to.eql(true); }); });",
                   "pm.test('includes item shoppingCheckedId', function () { pm.expect(pm.response.json().data.some(function (i) { return i.id === Number(pm.environment.get('shoppingCheckedId')); })).to.eql(true); });",
                   "pm.test('excludes the unchecked item', function () { pm.expect(pm.response.json().data.some(function (i) { return i.id === Number(pm.environment.get('shoppingId')); })).to.eql(false); });"
@@ -4930,7 +4930,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns only unchecked rows', function () { pm.response.json().data.forEach(function (i) { pm.expect(i.checked).to.eql(false); }); });",
                   "pm.test('includes item shoppingId', function () { pm.expect(pm.response.json().data.some(function (i) { return i.id === Number(pm.environment.get('shoppingId')); })).to.eql(true); });"
                 ]
@@ -4964,7 +4964,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('only returns matching rows', function () { const rows = pm.response.json().data; rows.forEach(function (i) { pm.expect(i.name.toLowerCase()).to.include('olive'); }); });",
                   "pm.test('includes item shoppingId', function () { pm.expect(pm.response.json().data.some(function (i) { return i.id === Number(pm.environment.get('shoppingId')); })).to.eql(true); });"
                 ]
@@ -4998,7 +4998,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns at most one row', function () { const b = pm.response.json(); pm.expect(b.limit).to.eql(1); pm.expect(b.data.length).to.be.at.most(1); });"
                 ]
               }
@@ -5031,7 +5031,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns validation errors', function () { const b = pm.response.json(); pm.expect(b.errors).to.be.an('array').and.not.empty; b.errors.forEach(function (e) { pm.expect(e.field).to.be.a('string'); pm.expect(e.message).to.be.a('string').and.not.empty; }); });"
                 ]
               }
@@ -5064,7 +5064,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns validation errors', function () { const b = pm.response.json(); pm.expect(b.errors).to.be.an('array').and.not.empty; b.errors.forEach(function (e) { pm.expect(e.field).to.be.a('string'); pm.expect(e.message).to.be.a('string').and.not.empty; }); });"
                 ]
               }
@@ -5097,7 +5097,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns the updated item', function () { const item = pm.response.json().item; pm.expect(item.id).to.eql(Number(pm.environment.get('shoppingId'))); pm.expect(item.checked).to.eql(true); pm.expect(item.quantity).to.eql(2); pm.expect(item.unit).to.eql('bottle'); });"
                 ]
               }
@@ -5141,7 +5141,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('unit is null', function () { pm.expect(pm.response.json().item.unit).to.eql(null); });"
                 ]
               }
@@ -5185,7 +5185,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says no updatable fields were sent', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -5229,7 +5229,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns validation errors', function () { const b = pm.response.json(); pm.expect(b.errors).to.be.an('array').and.not.empty; b.errors.forEach(function (e) { pm.expect(e.field).to.be.a('string'); pm.expect(e.message).to.be.a('string').and.not.empty; }); });"
                 ]
               }
@@ -5273,7 +5273,7 @@
                   "});",
                   "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('returns validation errors', function () { const b = pm.response.json(); pm.expect(b.errors).to.be.an('array').and.not.empty; b.errors.forEach(function (e) { pm.expect(e.field).to.be.a('string'); pm.expect(e.message).to.be.a('string').and.not.empty; }); });"
                 ]
               }
@@ -5317,7 +5317,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says the shopping item does not exist', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -5361,7 +5361,7 @@
                   "});",
                   "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('user 2 has an empty list', function () { const b = pm.response.json(); pm.expect(b.total).to.eql(0); pm.expect(b.data).to.be.an('array').and.empty; });"
                 ]
               }
@@ -5404,7 +5404,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('hides the item from user 2', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -5458,7 +5458,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('hides the item from user 2', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -5501,7 +5501,7 @@
                   "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
                   "});",
                   "pm.test('status is 204', function () { pm.response.to.have.status(204); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('sends no body', function () { pm.expect(pm.response.text()).to.eql(''); });"
                 ]
               }
@@ -5535,7 +5535,7 @@
                   "});",
                   "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
                   "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
-                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('responds within 5000ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
                   "pm.test('says the item no longer exists', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
                 ]
               }

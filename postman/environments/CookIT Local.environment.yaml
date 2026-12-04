@@ -1,0 +1,36 @@
+name: CookIT Local
+values:
+  - key: baseUrl
+    value: 'http://localhost:3000/api'
+  - key: token
+    value: ''
+  - key: token2
+    value: ''
+  - key: userId
+    value: ''
+  - key: userId2
+    value: ''
+  - key: recipeId
+    value: ''
+  - key: pantryId
+    value: ''
+  - key: mealPlanId
+    value: ''
+  - key: shoppingId
+    value: ''
+  - key: avatarUrl
+    value: ''
+  - key: deleteRecipeId
+    value: ''
+  - key: favRecipeId
+    value: ''
+  - key: favoriteId
+    value: ''
+  - key: mealRecipeId
+    value: ''
+  - key: shoppingCheckedId
+    value: ''
+  - key: email1
+    value: ''
+  - key: password1
+    value: ''
