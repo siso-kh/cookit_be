@@ -8,11 +8,12 @@ const { register, login, me, updateMe } = require('../controllers/auth.controlle
 const { uploadAvatar } = require('../controllers/avatar.controller');
 const requireAuth = require('../middleware/auth');
 const { avatarUpload } = require('../middleware/upload');
+const { authRateLimiter } = require('../middleware/rateLimiter');
 
 const router = express.Router();
 
-router.post('/register', registerRules, validate, asyncHandler(register));
-router.post('/login', loginRules, validate, asyncHandler(login));
+router.post('/register', authRateLimiter, registerRules, validate, asyncHandler(register));
+router.post('/login', authRateLimiter, loginRules, validate, asyncHandler(login));
 
 router.get('/me', requireAuth, asyncHandler(me));
 router.put('/me', requireAuth, updateMeRules, validate, asyncHandler(updateMe));

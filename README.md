@@ -31,13 +31,13 @@ green (`npm run test:api`) and committed.
 | 8 | Pantry | done |
 | 9 | Meal planner | done |
 | 10 | Shopping list | done |
-| 11 | Hardening (rate limit, validation, security review) | pending |
+| 11 | Hardening (rate limit, validation, security review) | done |
 | 12 | Deployment | pending |
 | 13 | Documentation and handover | pending |
 
 So today the server exposes health, register/login, the profile endpoints, avatar uploads, the
-recipe catalogue, favorites, the pantry, the weekly meal planner and the shopping list. The next
-step hardens the API (rate limiting, validation and security review).
+recipe catalogue, favorites, the pantry, the weekly meal planner and the shopping list, all
+hardened with rate limiting, validation and security headers. The next step is deployment.
 
 ---
 
@@ -422,8 +422,8 @@ query filters by the `userId` taken from the verified JWT, never from the reques
 - Protected queries are filtered by the authenticated `userId`; ids from other users resolve to
   `404`/`403`.
 - Errors return a generic message in production; stack traces stay in the server log.
-- Hardened headers (`helmet`) and request/body size limits are enabled; endpoint rate limiting
-  is added in the hardening step.
+- Hardened headers (`helmet`) and request/body size limits are enabled; authentication endpoints
+  are rate limited to 10 requests per 15 minutes per IP and the whole API to 1000 per 15 minutes.
 - Secrets live only in `.env` (git-ignored) or the hosting provider's environment variables.
 
 ---

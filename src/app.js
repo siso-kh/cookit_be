@@ -8,6 +8,7 @@ const morgan = require('morgan');
 const { env, isProduction } = require('./config/env');
 const apiRoutes = require('./routes');
 const notFound = require('./middleware/notFound');
+const { globalRateLimiter } = require('./middleware/rateLimiter');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
@@ -34,7 +35,7 @@ if (!isProduction) {
   app.use(morgan('dev'));
 }
 
-app.use('/api', apiRoutes);
+app.use('/api', globalRateLimiter, apiRoutes);
 
 // Root hint (not part of the public contract, handy for smoke checks)
 app.get('/', (req, res) => {
