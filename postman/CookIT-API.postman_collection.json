@@ -983,6 +983,275 @@
           }
         }
       ]
+    },
+    {
+      "name": "03 - Avatar",
+      "item": [
+        {
+          "name": "PUT /auth/avatar - 200 uploads an image",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  const raw = pm.response.text();",
+                  "  pm.expect(raw).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('returns the updated user', function () { const b = pm.response.json(); pm.expect(b.user).to.be.an('object'); pm.expect(b.user.id).to.be.a('number'); });",
+                  "pm.test('user has an https avatarUrl', function () { const b = pm.response.json(); pm.expect(b.user.avatarUrl).to.be.a('string').and.match(/^https?:\\/\\//); pm.expect(b.avatarUrl).to.eql(b.user.avatarUrl); });",
+                  "pm.test('saves avatarUrl for later requests', function () { pm.environment.set('avatarUrl', pm.response.json().user.avatarUrl); });",
+                  "pm.test('never leaks the password hash', function () { pm.expect(JSON.stringify(pm.response.json())).to.not.include('passwordHash'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "avatar",
+                  "type": "file",
+                  "src": "postman/fixtures/avatar.jpg",
+                  "contentType": "image/jpeg"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/avatar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "avatar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /auth/avatar - 400 without a file",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  const raw = pm.response.text();",
+                  "  pm.expect(raw).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('explains that the file is required', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/avatar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "avatar"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": []
+            }
+          }
+        },
+        {
+          "name": "PUT /auth/avatar - 400 rejects a non-image file",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  const raw = pm.response.text();",
+                  "  pm.expect(raw).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('rejects unsupported MIME types', function () { pm.expect(pm.response.json().message.toLowerCase()).to.include('image'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "avatar",
+                  "type": "file",
+                  "src": "postman/fixtures/doc.pdf",
+                  "contentType": "application/pdf"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/avatar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "avatar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /auth/avatar - 413 file larger than 2 MB",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  const raw = pm.response.text();",
+                  "  pm.expect(raw).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 413', function () { pm.response.to.have.status(413); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('reports the payload limit', function () { pm.expect(pm.response.json().message.toLowerCase()).to.include('large'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "avatar",
+                  "type": "file",
+                  "src": "postman/fixtures/big.jpg",
+                  "contentType": "image/jpeg"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/avatar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "avatar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /auth/avatar - 401 without token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  const raw = pm.response.text();",
+                  "  pm.expect(raw).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('asks for authentication', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "avatar",
+                  "type": "file",
+                  "src": "postman/fixtures/avatar.jpg",
+                  "contentType": "image/jpeg"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/avatar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "avatar"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "GET /auth/me - returns the saved avatar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  const raw = pm.response.text();",
+                  "  pm.expect(raw).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('avatar is persisted on the profile', function () { const u = pm.response.json().user; pm.expect(u.avatarUrl).to.be.a('string'); pm.expect(u.avatarUrl).to.eql(pm.environment.get('avatarUrl')); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }

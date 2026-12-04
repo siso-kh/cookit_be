@@ -25,7 +25,7 @@ green (`npm run test:api`) and committed.
 | 2 | Prisma schema for all models + database migration | done |
 | 3 | Auth (register / login) | done |
 | 4 | Auth middleware + profile | done |
-| 5 | Avatar upload (Cloudinary) | pending |
+| 5 | Avatar upload (Cloudinary) | done |
 | 6 | Recipes (CRUD, filters, pagination) + seed data | pending |
 | 7 | Favorites | pending |
 | 8 | Pantry | pending |
@@ -35,9 +35,9 @@ green (`npm run test:api`) and committed.
 | 12 | Deployment | pending |
 | 13 | Documentation and handover | pending |
 
-So today the server exposes health, register/login and the profile endpoints; the recipe,
-favorites, pantry, meal-plan and shopping modules are added next, and the Postman collection
-grows with them.
+So today the server exposes health, register/login, the profile endpoints and avatar uploads;
+the recipe, favorites, pantry, meal-plan and shopping modules are added next, and the Postman
+collection grows with them.
 
 ---
 
@@ -172,9 +172,10 @@ you edit the schema, re-run `npx prisma generate` so the client types match.
 | `POST` | `/api/auth/login` | no | `200 { "token": "...", "user": { ... } }`, `401` for any bad credential |
 | `GET` | `/api/auth/me` | yes | Current user → `200 { "user": { ... } }` |
 | `PUT` | `/api/auth/me` | yes | Update `name` and/or `email` → `200 { "user": { ... } }` |
+| `PUT` | `/api/auth/avatar` | yes | Upload/replace the avatar (`multipart/form-data`, field `avatar`, JPEG/PNG/WebP ≤ 2 MB) → `200 { "user": { ... }, "avatarUrl": "https://..." }`; `400` wrong type, `413` too large |
 
-Endpoints for avatars, recipes, favorites, pantry, meal plans and shopping items are added in
-the steps listed in section 1 and documented here as they land.
+Endpoints for recipes, favorites, pantry, meal plans and shopping items are added in the steps
+listed in section 1 and documented here as they land.
 
 ---
 
@@ -284,8 +285,10 @@ Generate the oversized file (and the other fixtures if missing) with:
 npm run gen:fixtures
 ```
 
-The script ships with the avatar-upload step; until then commit-crafted `avatar.jpg`/`doc.pdf`
-fixtures are used as-is and `big.jpg` is produced locally by the same command.
+The script builds all three files with no dependencies: `avatar.jpg` is a real 16×16 baseline
+JPEG written byte-by-byte, `doc.pdf` a minimal PDF, and `big.jpg` the same JPEG padded past 2 MB
+(git-ignored because of its size). `avatar.jpg` and `doc.pdf` are committed, and re-running the
+command regenerates all of them deterministically.
 
 ### 6.6 Manual smoke test
 
