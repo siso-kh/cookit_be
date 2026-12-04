@@ -26,7 +26,7 @@ green (`npm run test:api`) and committed.
 | 3 | Auth (register / login) | done |
 | 4 | Auth middleware + profile | done |
 | 5 | Avatar upload (Cloudinary) | done |
-| 6 | Recipes (CRUD, filters, pagination) + seed data | pending |
+| 6 | Recipes (CRUD, filters, pagination) + seed data | done |
 | 7 | Favorites | pending |
 | 8 | Pantry | pending |
 | 9 | Meal planner | pending |
@@ -173,9 +173,14 @@ you edit the schema, re-run `npx prisma generate` so the client types match.
 | `GET` | `/api/auth/me` | yes | Current user → `200 { "user": { ... } }` |
 | `PUT` | `/api/auth/me` | yes | Update `name` and/or `email` → `200 { "user": { ... } }` |
 | `PUT` | `/api/auth/avatar` | yes | Upload/replace the avatar (`multipart/form-data`, field `avatar`, JPEG/PNG/WebP ≤ 2 MB) → `200 { "user": { ... }, "avatarUrl": "https://..." }`; `400` wrong type, `413` too large |
+| `GET` | `/api/recipes` | no | Paginated list → `200 { data, page, limit, total, totalPages }`. Filters: `q` (title/description), `category`, `maxPrepTime`; `page` (default 1), `limit` (default 10, max 50) |
+| `GET` | `/api/recipes/:id` | no | Recipe with its ingredients → `200 { "recipe": { ... } }`, `400` non-numeric id, `404` unknown id |
+| `POST` | `/api/recipes` | yes | Create a recipe → `201 { "recipe": { ... } }`, `400` validation errors |
+| `PUT` | `/api/recipes/:id` | yes | Update fields (`ingredients` replaces the whole list) → `200 { "recipe": { ... } }`, `404` unknown id |
+| `DELETE` | `/api/recipes/:id` | yes | Remove a recipe → `204`, `404` unknown id |
 
-Endpoints for recipes, favorites, pantry, meal plans and shopping items are added in the steps
-listed in section 1 and documented here as they land.
+Endpoints for favorites, pantry, meal plans and shopping items are added in the steps listed in
+section 1 and documented here as they land.
 
 ---
 
@@ -371,8 +376,8 @@ query filters by the `userId` taken from the verified JWT, never from the reques
 | `npm run prisma:migrate` | `prisma migrate dev` (create/apply a migration) |
 | `npm run prisma:deploy` | `prisma migrate deploy` (apply only, for hosting) |
 | `npm run prisma:studio` | open Prisma Studio to browse the data |
-| `npm run seed` | insert demo recipes (added with the recipes step) |
-| `npm run gen:fixtures` | generate Postman upload fixtures (added with the avatar step) |
+| `npm run seed` | insert the 10 demo recipes (idempotent, matched by title) |
+| `npm run gen:fixtures` | generate the Postman upload fixtures |
 
 ---
 
