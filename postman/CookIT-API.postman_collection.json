@@ -2243,6 +2243,646 @@
           }
         }
       ]
+    },
+    {
+      "name": "05 - Favorites",
+      "item": [
+        {
+          "name": "GET /recipes - picks a recipe to favorite",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('saves the first recipe for the favorites tests', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data).to.be.an('array').and.not.empty;",
+                  "  pm.expect(body.data[0].id).to.be.a('number');",
+                  "  pm.environment.set('favRecipeId', body.data[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/recipes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "recipes"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "POST /favorites/:recipeId - 401 without token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('says authentication is required', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites/{{favRecipeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites",
+                "{{favRecipeId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "GET /favorites - 401 without token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('says authentication is required', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "POST /favorites/:recipeId - 201 adds a favorite",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('returns the created favorite', function () {",
+                  "  const f = pm.response.json().favorite;",
+                  "  pm.expect(f.id).to.be.a('number');",
+                  "  pm.expect(f.recipeId).to.eql(Number(pm.environment.get('favRecipeId')));",
+                  "  pm.expect(f.createdAt).to.be.a('string');",
+                  "  pm.environment.set('favoriteId', f.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites/{{favRecipeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites",
+                "{{favRecipeId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /favorites/:recipeId - 409 duplicate favorite",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('explains the recipe is already a favorite', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites/{{favRecipeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites",
+                "{{favRecipeId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /favorites/999999 - 404 unknown recipe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('says the recipe does not exist', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /favorites/abc - 400 rejects a malformed id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('returns validation errors', function () { const b = pm.response.json(); pm.expect(b.errors).to.be.an('array').and.not.empty; pm.expect(b.errors[0].field).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites",
+                "abc"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /favorites - 200 paginated list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('returns the pagination envelope', function () { const b = pm.response.json(); pm.expect(b.data).to.be.an('array'); pm.expect(b.page).to.eql(1); pm.expect(b.limit).to.eql(10); pm.expect(b.total).to.be.a('number'); pm.expect(b.totalPages).to.eql(Math.ceil(b.total / b.limit)); });",
+                  "pm.test('includes the favorite added above', function () {",
+                  "  const rows = pm.response.json().data;",
+                  "  const found = rows.filter(function (r) { return r.id === Number(pm.environment.get('favRecipeId')); });",
+                  "  pm.expect(found).to.have.lengthOf(1);",
+                  "});",
+                  "pm.test('every row is a recipe plus its favorite metadata', function () {",
+                  "  pm.response.json().data.forEach(function (r) {",
+                  "    pm.expect(r.id).to.be.a('number');",
+                  "    pm.expect(r.title).to.be.a('string').and.not.empty;",
+                  "    pm.expect(r.category).to.be.a('string');",
+                  "    pm.expect(r.prepTime).to.be.a('number');",
+                  "    pm.expect(r.steps).to.be.an('array');",
+                  "    pm.expect(r.ingredients).to.be.an('array');",
+                  "    pm.expect(r.favoriteId).to.be.a('number');",
+                  "    pm.expect(r.favoritedAt).to.be.a('string');",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /favorites?limit=1 - 200 respects the limit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('returns at most one row', function () { const b = pm.response.json(); pm.expect(b.limit).to.eql(1); pm.expect(b.data.length).to.be.at.most(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites?limit=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites?limit=1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /favorites?page=0 - 400 rejects a bad page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('returns validation errors', function () { pm.expect(pm.response.json().errors).to.be.an('array').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites?page=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites?page=0"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /favorites - 200 second user sees no favorites",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('user 2 has an empty favorite list', function () { const b = pm.response.json(); pm.expect(b.total).to.eql(0); pm.expect(b.data).to.be.an('array').and.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token2}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /favorites/:recipeId - 404 second user cannot remove it",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('says the recipe is not in user 2 favorites', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites/{{favRecipeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites",
+                "{{favRecipeId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token2}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /favorites - 200 favorite survives the foreign delete",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('the favorite is still there', function () {",
+                  "  const rows = pm.response.json().data;",
+                  "  pm.expect(rows.some(function (r) { return r.favoriteId === Number(pm.environment.get('favoriteId')); })).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites"
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /favorites/:recipeId - 204 removes the favorite",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 204', function () { pm.response.to.have.status(204); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('sends no body', function () { pm.expect(pm.response.text()).to.eql(''); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites/{{favRecipeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites",
+                "{{favRecipeId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /favorites - 200 favorite is gone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('no longer lists the removed recipe', function () {",
+                  "  const rows = pm.response.json().data;",
+                  "  pm.expect(rows.some(function (r) { return r.id === Number(pm.environment.get('favRecipeId')); })).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites"
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /favorites/:recipeId - 404 not favorited anymore",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('says the recipe is not in the favorites', function () { pm.expect(pm.response.json().message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites/{{favRecipeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites",
+                "{{favRecipeId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /recipes/:id - 200 removing a favorite keeps the recipe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Collection guard: response never exposes passwordHash', function () {",
+                  "  pm.expect(pm.response.text()).to.not.include('passwordHash');",
+                  "});",
+                  "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('response is JSON', function () { pm.response.to.be.json; pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });",
+                  "pm.test('responds within 3000ms', function () { pm.expect(pm.response.responseTime).to.be.below(3000); });",
+                  "pm.test('the recipe itself still exists', function () { const r = pm.response.json().recipe; pm.expect(r.id).to.eql(Number(pm.environment.get('favRecipeId'))); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/recipes/{{favRecipeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "recipes",
+                "{{favRecipeId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
     }
   ]
 }

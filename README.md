@@ -27,7 +27,7 @@ green (`npm run test:api`) and committed.
 | 4 | Auth middleware + profile | done |
 | 5 | Avatar upload (Cloudinary) | done |
 | 6 | Recipes (CRUD, filters, pagination) + seed data | done |
-| 7 | Favorites | pending |
+| 7 | Favorites | done |
 | 8 | Pantry | pending |
 | 9 | Meal planner | pending |
 | 10 | Shopping list | pending |
@@ -35,9 +35,9 @@ green (`npm run test:api`) and committed.
 | 12 | Deployment | pending |
 | 13 | Documentation and handover | pending |
 
-So today the server exposes health, register/login, the profile endpoints and avatar uploads;
-the recipe, favorites, pantry, meal-plan and shopping modules are added next, and the Postman
-collection grows with them.
+So today the server exposes health, register/login, the profile endpoints, avatar uploads, the
+recipe catalogue and favorites; the pantry, meal-plan and shopping modules are added next, and
+the Postman collection grows with them.
 
 ---
 
@@ -178,9 +178,12 @@ you edit the schema, re-run `npx prisma generate` so the client types match.
 | `POST` | `/api/recipes` | yes | Create a recipe → `201 { "recipe": { ... } }`, `400` validation errors |
 | `PUT` | `/api/recipes/:id` | yes | Update fields (`ingredients` replaces the whole list) → `200 { "recipe": { ... } }`, `404` unknown id |
 | `DELETE` | `/api/recipes/:id` | yes | Remove a recipe → `204`, `404` unknown id |
+| `GET` | `/api/favorites` | yes | The signed-in user's favorite recipes, newest first → `200 { data, page, limit, total, totalPages }`; each row is a recipe plus `favoriteId` and `favoritedAt`. `page` (default 1), `limit` (default 10, max 50) |
+| `POST` | `/api/favorites/:recipeId` | yes | Add a favorite → `201 { "favorite": { id, recipeId, createdAt } }`, `404` unknown recipe, `409` already favorited, `400` non-numeric id |
+| `DELETE` | `/api/favorites/:recipeId` | yes | Remove a favorite → `204`, `404` when it is not in the user's favorites |
 
-Endpoints for favorites, pantry, meal plans and shopping items are added in the steps listed in
-section 1 and documented here as they land.
+Endpoints for pantry, meal plans and shopping items are added in the steps listed in section 1
+and documented here as they land.
 
 ---
 
@@ -213,8 +216,8 @@ The collection needs no manual setup between runs:
 - Login/register scripts save `token`, `token2`, `userId`, `userId2` automatically.
 - Test emails use `user_{{$timestamp}}@test.com`, so repeated runs never collide on the unique
   email constraint.
-- Requests that create data save `recipeId`, `pantryId`, `mealPlanId`, `shoppingId`,
-  `avatarUrl` for the requests that follow.
+- Requests that create data save `recipeId`, `favoriteId`, `favRecipeId`, `pantryId`,
+  `mealPlanId`, `shoppingId`, `avatarUrl` for the requests that follow.
 
 ### 6.3 From the terminal (newman)
 
