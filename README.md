@@ -29,15 +29,15 @@ green (`npm run test:api`) and committed.
 | 6 | Recipes (CRUD, filters, pagination) + seed data | done |
 | 7 | Favorites | done |
 | 8 | Pantry | done |
-| 9 | Meal planner | pending |
+| 9 | Meal planner | done |
 | 10 | Shopping list | pending |
 | 11 | Hardening (rate limit, validation, security review) | pending |
 | 12 | Deployment | pending |
 | 13 | Documentation and handover | pending |
 
 So today the server exposes health, register/login, the profile endpoints, avatar uploads, the
-recipe catalogue, favorites and the pantry; the meal-plan and shopping modules are added next,
-and the Postman collection grows with them.
+recipe catalogue, favorites, the pantry and the weekly meal planner; the shopping module is
+added next, and the Postman collection grows with it.
 
 ---
 
@@ -185,9 +185,14 @@ you edit the schema, re-run `npx prisma generate` so the client types match.
 | `POST` | `/api/pantry` | yes | Add an item (`name`, `quantity` > 0, `unit`) → `201 { "item": { ... } }`, `400` validation errors |
 | `PUT` | `/api/pantry/:id` | yes | Update `name` / `quantity` / `unit` → `200 { "item": { ... } }`, `400` empty body, `404` unknown or foreign id |
 | `DELETE` | `/api/pantry/:id` | yes | Remove an item → `204`, `404` unknown or foreign id |
+| `GET` | `/api/meal-plans` | yes | The signed-in user's planner, grouped by date then meal type → `200 { data, page, limit, total, totalPages }`; each row is `{ id, date (YYYY-MM-DD), mealType, recipe }`. Filters: `start` / `end` (inclusive `YYYY-MM-DD` dates); `page` (default 1), `limit` (default 10, max 50) |
+| `POST` | `/api/meal-plans` | yes | Plan a meal (`recipeId`, `date` as `YYYY-MM-DD`, `mealType` = `BREAKFAST`/`LUNCH`/`DINNER`/`SNACK`, case-insensitive) → `201 { "mealPlan": { ... } }`, `400` validation errors, `404` unknown recipe, `409` slot already planned |
+| `PUT` | `/api/meal-plans/:id` | yes | Move or swap a planned meal (`recipeId` / `date` / `mealType`) → `200 { "mealPlan": { ... } }`, `400` empty body, `404` unknown entry or recipe, `409` slot already planned |
+| `DELETE` | `/api/meal-plans/:id` | yes | Remove a planned meal → `204`, `404` unknown or foreign id |
 
-Endpoints for meal plans and shopping items are added in the steps listed in section 1 and
-documented here as they land.
+One entry per user, day and meal type is enforced by a unique index, so two dinners on the same
+date answer `409` instead of silently stacking. Endpoints for shopping items are added in the
+steps listed in section 1 and documented here as they land.
 
 ---
 

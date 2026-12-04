@@ -103,6 +103,7 @@ model MealPlan {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
 
+  @@unique([userId, date, mealType])
   @@index([userId])
   @@index([date])
   @@index([userId, date])
