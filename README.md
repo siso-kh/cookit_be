@@ -30,14 +30,14 @@ green (`npm run test:api`) and committed.
 | 7 | Favorites | done |
 | 8 | Pantry | done |
 | 9 | Meal planner | done |
-| 10 | Shopping list | pending |
+| 10 | Shopping list | done |
 | 11 | Hardening (rate limit, validation, security review) | pending |
 | 12 | Deployment | pending |
 | 13 | Documentation and handover | pending |
 
 So today the server exposes health, register/login, the profile endpoints, avatar uploads, the
-recipe catalogue, favorites, the pantry and the weekly meal planner; the shopping module is
-added next, and the Postman collection grows with it.
+recipe catalogue, favorites, the pantry, the weekly meal planner and the shopping list. The next
+step hardens the API (rate limiting, validation and security review).
 
 ---
 
@@ -191,8 +191,14 @@ you edit the schema, re-run `npx prisma generate` so the client types match.
 | `DELETE` | `/api/meal-plans/:id` | yes | Remove a planned meal → `204`, `404` unknown or foreign id |
 
 One entry per user, day and meal type is enforced by a unique index, so two dinners on the same
-date answer `409` instead of silently stacking. Endpoints for shopping items are added in the
-steps listed in section 1 and documented here as they land.
+date answer `409` instead of silently stacking.
+
+| Method | Path | Auth | Description |
+| ------ | ---- | ---- | ----------- |
+| `GET` | `/api/shopping` | yes | The signed-in user's shopping list, unchecked items first then newest → `200 { data, page, limit, total, totalPages }`; each row is `{ id, name, quantity, unit, checked }`. Filters: `q` (name), `checked` (`true`/`false`); `page` (default 1), `limit` (default 10, max 50) |
+| `POST` | `/api/shopping` | yes | Add an item (`name`, `quantity` > 0, optional `unit`, optional `checked`) → `201 { "item": { ... } }`, `400` validation errors |
+| `PUT` | `/api/shopping/:id` | yes | Update `name` / `quantity` / `unit` (send `null` to clear) / `checked` → `200 { "item": { ... } }`, `400` empty body, `404` unknown or foreign id |
+| `DELETE` | `/api/shopping/:id` | yes | Remove an item → `204`, `404` unknown or foreign id |
 
 ---
 
@@ -226,7 +232,7 @@ The collection needs no manual setup between runs:
 - Test emails use `user_{{$timestamp}}@test.com`, so repeated runs never collide on the unique
   email constraint.
 - Requests that create data save `recipeId`, `favoriteId`, `favRecipeId`, `pantryId`,
-  `mealPlanId`, `shoppingId`, `avatarUrl` for the requests that follow.
+  `mealPlanId`, `shoppingId`, `shoppingCheckedId`, `avatarUrl` for the requests that follow.
 
 ### 6.3 From the terminal (newman)
 
